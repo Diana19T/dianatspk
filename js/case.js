@@ -17,10 +17,10 @@ function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){
  const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]])s.setProperty(n,v+'px');
  total=LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
-function caseMeasure(){if(!figs.length)return;if(mob){tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
+function caseMeasure(){if(!figs.length)return;if(mob){MS.base=null;tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
 const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.top+i*(LAY.h+LAY.g);
 /* куди летить картка з головної */
-function caseRect(){const f=mob&&figs[0],w=f?f.offsetWidth||LAY.w:LAY.w,h=f?f.offsetHeight||LAY.h:LAY.h;return{x:LAY.x,w,h,y:Math.max(-h-40,slotY(0)-cs)}}
+function caseRect(){if(mob&&figs[0]){const r=mobRects()[0];return{x:r.left,w:r.width,h:r.height,y:Math.max(-r.height-40,r.top)}}return{x:LAY.x,w:LAY.w,h:LAY.h,y:Math.max(-LAY.h-40,slotY(0)-cs)}}
 
 function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!='undefined'&&CASES[p.id],box=$('#case');caseI=i;slots=[];starts=[];steps=[];stepOf=[];
  const names=[],add=(u,k)=>{slots.push(u);stepOf.push(k)};
@@ -32,32 +32,41 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><b>${String(k+1).padStart(2,'0')}</b><span>${t}</span></button>`).join('')}</div>
  <div class="wrap"><h1 class="sr">${p.name}</h1>${mob?`<div class="sw"><div class="sl">${slots.map((_,k)=>fig(k)).join('')}</div></div><div class="tx">${steps.map((_,j)=>art(j)).join('')}</div>`:story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
  <button id="next"><span>ДАЛІ</span><b>${n.name}</b></button><div id="chip" aria-hidden="true"></div><div class="ec"><i></i><i></i><i></i><i></i></div><div class="ec"><i></i><i></i><i></i><i></i></div>`;
- txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{y:0,vy:0,x:0,tx:0,g:null});if(mob)slideEvents(box);caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
+ txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{y:0,ty:0,vy:0,x:0,tx:0,g:null,ay:-1,ax:-1,base:null});caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
  if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1))));sig=''}catch{root.classList.remove('gl')}})}
  scaleTicks()}
-/* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі. Палець веде 1:1, після відпускання інерція, стрічка доїжджає до найближчого кадру */
-const MS={y:0,vy:0,x:0,tx:0,g:null,moved:false,t:0};
+/* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
+   Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
+   швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
+const MS={y:0,ty:0,vy:0,x:0,tx:0,g:null,moved:false,t:0,ay:-1,ax:-1,base:null};
+const stepW=()=>(figs[0]?figs[0].offsetWidth:LAY.w)+LAY.g,maxSX=()=>Math.max(0,slots.length*stepW()-LAY.g+LAY.x*2-V);
+function mobMax(){const n=$('#next');return n?Math.max(0,n.offsetTop+n.offsetHeight+80-H):0}
 function mobTick(){const box=$('#case'),sl=box.querySelector('.sl'),now=performance.now(),dt=Math.min(.05,(now-(MS.t||now))/1000);MS.t=now;if(!sl)return;
- const maxY=Math.max(0,box.scrollHeight-box.clientHeight),maxX=Math.max(0,sl.scrollWidth-sl.clientWidth);
- if(!MS.g){if(MS.vy){MS.y+=MS.vy*dt;MS.vy*=Math.exp(-dt*2.4);if(Math.abs(MS.vy)<8||MS.y<0||MS.y>maxY)MS.vy=0}else if(Math.abs(box.scrollTop-MS.y)>1)MS.y=box.scrollTop;
-  MS.x+=(MS.tx-MS.x)*(calm?1:1-Math.pow(1-.16,dt*60));if(Math.abs(MS.tx-MS.x)<.3)MS.x=MS.tx}
- MS.y=cl(MS.y,0,maxY);MS.x=cl(MS.x,0,maxX);if(Math.abs(box.scrollTop-MS.y)>.5)box.scrollTop=MS.y;if(Math.abs(sl.scrollLeft-MS.x)>.5)sl.scrollLeft=MS.x}
-function mobTouch(box){const step=()=>(figs[0]?figs[0].offsetWidth:1)+LAY.g;
- box.addEventListener('pointerdown',e=>{if(!mob||view!='case'||!e.isPrimary)return;MS.vy=0;MS.moved=false;MS.g={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:e.timeStamp,ax:null,sl:!!e.target.closest('.sl'),i0:Math.round(MS.x/step()),v:0}});
- box.addEventListener('pointermove',e=>{const g=MS.g;if(!g||!e.isPrimary)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,now=e.timeStamp,dt=Math.max(4,now-g.t);
-  if(!g.ax){if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6)return;g.ax=g.sl&&Math.abs(e.clientX-g.x0)>Math.abs(e.clientY-g.y0)?'x':'y';MS.moved=true}
-  if(g.ax=='y'){MS.y-=dy;g.v+=(-dy/dt*1000-g.v)*.4}else{MS.x-=dx;MS.tx=MS.x;g.v+=(-dx/dt*1000-g.v)*.4}g.x=e.clientX;g.y=e.clientY;g.t=now});
- const up=e=>{const g=MS.g;if(!g)return;MS.g=null;const v=e.timeStamp-g.t>100?0:g.v;
-  if(g.ax=='y')MS.vy=cl(v,-6000,6000);else{const w=step(),n=slots.length-1;let i=Math.round((MS.x+v*.12)/w);i=cl(i,g.i0-1,g.i0+1);const dd=MS.x-g.i0*w;if(g.ax=='x'&&i==g.i0)i=Math.abs(v)>300?g.i0+Math.sign(v):Math.abs(dd)>w*.18?g.i0+Math.sign(dd):i;MS.tx=cl(i,0,n)*w}};
+ const maxY=mobMax(),maxX=maxSX(),f=k=>calm?1:1-Math.pow(1-k,dt*60);
+ if(!MS.g&&MS.vy){MS.ty+=MS.vy*dt;MS.vy*=Math.exp(-dt*2);if(Math.abs(MS.vy)<6)MS.vy=0}
+ if(MS.ty<0||MS.ty>maxY){MS.ty=cl(MS.ty,0,maxY);MS.vy=0}
+ MS.y+=(MS.ty-MS.y)*f(MS.g?.55:.3);if(Math.abs(MS.ty-MS.y)<.05)MS.y=MS.ty;
+ if(!MS.g){MS.x+=(MS.tx-MS.x)*f(.16);if(Math.abs(MS.tx-MS.x)<.3)MS.x=MS.tx}MS.x=cl(MS.x,-40,maxX+40);
+ if(MS.y!=MS.ay){MS.ay=MS.y;const t=`translate3d(0,${-MS.y}px,0)`;box.querySelector('.wrap').style.transform=t;$('#next').style.transform=t}
+ if(MS.x!=MS.ax){MS.ax=MS.x;sl.style.transform=`translate3d(${-MS.x}px,0,0)`;slidePick()}}
+/* де зараз картинки на екрані: рахуємо, а не міряємо, щоб не смикати макет щокадру */
+function mobRects(){if(!figs[0])return[];if(!MS.base){const r=figs[0].getBoundingClientRect();MS.base={top:r.top+Math.max(0,MS.ay),left:r.left+Math.max(0,MS.ax),w:r.width,h:r.height}}const b=MS.base,w=stepW();return figs.map((_,i)=>({left:b.left+i*w-MS.x,top:b.top-MS.y,width:b.w,height:b.h}))}
+function slidePick(){const box=$('#case'),i=cl(Math.round(MS.x/stepW()),0,slots.length-1),a=stepOf[i]??0;
+ if(a!=actStep){actStep=a;txts.forEach((e,k)=>e.classList.toggle('on',k==a))}let c=0;starts.forEach((t,k)=>{if(t<=i)c=k});if(c!=actSec){actSec=c;const n=box.querySelectorAll('#scale button')[c];if(n)$('#chip').innerHTML=n.innerHTML}}
+function mobTouch(box){const vel=g=>{const q=g.q,l=q[q.length-1];let k=q.length-1;while(k>0&&l.t-q[k-1].t<=100)k--;const o=q[k],d=l.t-o.t;return d<12?0:(l.p-o.p)/d*1000};
+ box.addEventListener('pointerdown',e=>{if(!mob||view!='case'||!e.isPrimary)return;MS.vy=0;MS.ty=MS.y;MS.moved=false;MS.g={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ax:null,sl:!!e.target.closest('.sl'),i0:Math.round(MS.x/stepW()),q:[]}});
+ box.addEventListener('pointermove',e=>{const g=MS.g;if(!g||!e.isPrimary)return;
+  if(!g.ax){if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6)return;g.ax=g.sl&&Math.abs(e.clientX-g.x0)>Math.abs(e.clientY-g.y0)?'x':'y';MS.moved=true;g.x=e.clientX;g.y=e.clientY}
+  for(const c of e.getCoalescedEvents?.()||[e]){const dx=c.clientX-g.x,dy=c.clientY-g.y;g.x=c.clientX;g.y=c.clientY;
+   if(g.ax=='y'){const m=mobMax(),r=MS.ty<0||MS.ty>m?.35:1;MS.ty-=dy*r;g.q.push({p:MS.ty,t:c.timeStamp})}else{MS.x-=dx;MS.tx=MS.x;g.q.push({p:MS.x,t:c.timeStamp})}}
+  if(g.q.length>40)g.q.splice(0,g.q.length-40)});
+ const up=e=>{const g=MS.g;if(!g)return;MS.g=null;const last=g.q[g.q.length-1],v=!last||e.timeStamp-last.t>100?0:vel(g);
+  if(g.ax=='y')MS.vy=cl(v,-7000,7000);else if(g.ax=='x'){const w=stepW(),n=slots.length-1;let i=Math.round((MS.x+v*.12)/w);i=cl(i,g.i0-1,g.i0+1);const dd=MS.x-g.i0*w;if(i==g.i0)i=Math.abs(v)>300?g.i0+Math.sign(v):Math.abs(dd)>w*.18?g.i0+Math.sign(dd):i;MS.tx=cl(cl(i,0,n)*w,0,maxSX())}};
  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
  box.addEventListener('click',e=>{if(MS.moved){e.preventDefault();e.stopPropagation();MS.moved=false}},true);
- box.addEventListener('wheel',e=>{if(!mob||view!='case')return;e.preventDefault();MS.vy=0;const sl=box.querySelector('.sl');if(e.target.closest('.sl')&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){MS.x+=e.deltaX;clearTimeout(MS.wt);MS.wt=setTimeout(()=>{const w=step();MS.tx=cl(Math.round(MS.x/w),0,slots.length-1)*w},120);MS.tx=MS.x}else MS.y+=e.deltaY*(e.deltaMode==1?33:1)},{passive:false})}
-/* телефон: картинки гортаються вбік, під ними текст тієї картинки, що зараз у кадрі */
-function slideEvents(box){const sl=box.querySelector('.sl'),pick=()=>{const f=figs[0],w=f?f.offsetWidth+LAY.g:1,i=cl(Math.round(sl.scrollLeft/w),0,slots.length-1),a=stepOf[i]??0;
- if(a!=actStep){actStep=a;txts.forEach((e,k)=>e.classList.toggle('on',k==a))}let c=0;starts.forEach((t,k)=>{if(t<=i)c=k});if(c!=actSec){actSec=c;const n=box.querySelectorAll('#scale button')[c];if(n)$('#chip').innerHTML=n.innerHTML}};
- sl.addEventListener('scroll',pick,{passive:true});pick()}
+ box.addEventListener('wheel',e=>{if(!mob||view!='case')return;e.preventDefault();MS.vy=0;if(e.target.closest('.sl')&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){MS.x+=e.deltaX;MS.tx=MS.x;clearTimeout(MS.wt);MS.wt=setTimeout(()=>{const w=stepW();MS.tx=cl(cl(Math.round(MS.x/w),0,slots.length-1)*w,0,maxSX())},120)}else MS.ty+=e.deltaY*(e.deltaMode==1?33:1)},{passive:false})}
 /* фокус їде від верху до низу вікна разом зі скролом, тому й перший, і останній розділ досяжні */
 const maxS=()=>Math.max(1,total-H),focusAt=c=>{const m=maxS(),h=LAY.h,a=h*.5,z=H-h*.5,M=mob?H*.5:H*.42,r=Math.min(m*.3,h*2),e=Math.min(m*.3,h*3);return c+(c<r?a+(M-a)*c/r:c>m-e?z+(M-z)*(m-c)/e:M)},focus=()=>focusAt(cs),
  scrollFor=y=>{let a=0,b=maxS();for(let i=0;i<24;i++){const c=(a+b)/2;focusAt(c)<y?a=c:b=c}return a},secScroll=k=>k?scrollFor(slotY(starts[k])+LAY.h*.45):0;
@@ -71,8 +80,8 @@ function scaleDraw(){const f=focus()/total*(TICKS-1);if(Math.abs(f-lastF)<.01||!
  tickEls.forEach((e,i)=>{const d=i-f,w=(tickOf.includes(i)?16:i%5==0?12:8.5)+9*Math.exp(-d*d/3.2);e.style.transform=`scaleX(${(w/25).toFixed(3)})`;e.className=i==cur?'now':i<cur?'past':''});
  if(a!=actSec){actSec=a;document.querySelectorAll('#scale button').forEach((b,k)=>b.setAttribute('aria-current',k==a));const b=$(`#scale button[data-k="${a}"]`);if(b)$('#chip').innerHTML=b.innerHTML}}
 
-function caseTick(kk){const on=view=='case';if(!on&&S.o<=0)return;const t=$('#case').scrollTop,d=t-cs;if(on)cs=calm||mob||!glOk?t:Math.abs(d)<.3?t:cs+d*kk(.14);
- const v=calm?0:cl(Math.abs(d)/240,0,1);csV+=(v-csV)*kk(v>csV?.12:.07);if(csV<.002)csV=0;cA+=((on&&S.o>.55?1:0)-cA)*kk(.11);if(cA>.997&&on)cA=1;if(on&&!mob){stepDraw();scaleDraw()}if(mob&&on)mobTick();if(mob){const sl=on&&$('#case .sl');csX=sl?sl.scrollLeft:0}dimA.forEach((v,k)=>{const t=steps.length>1&&on&&S.o>.9&&stepOf[k]!=actStep?DIM:1;dimA[k]=Math.abs(t-v)<.004?t:v+(t-v)*(calm?1:kk(.13))})}
+function caseTick(kk){const on=view=='case';if(!on&&S.o<=0)return;const t=mob?MS.y:$('#case').scrollTop,d=t-cs;if(on)cs=calm||mob||!glOk?t:Math.abs(d)<.3?t:cs+d*kk(.14);
+ const v=calm?0:cl(Math.abs(d)/240,0,1);csV+=(v-csV)*kk(v>csV?.12:.07);if(csV<.002)csV=0;cA+=((on&&S.o>.55?1:0)-cA)*kk(.11);if(cA>.997&&on)cA=1;if(on&&!mob){stepDraw();scaleDraw()}if(mob&&on)mobTick();if(mob)csX=MS.x;dimA.forEach((v,k)=>{const t=steps.length>1&&on&&S.o>.9&&stepOf[k]!=actStep?DIM:1;dimA[k]=Math.abs(t-v)<.004?t:v+(t-v)*(calm?1:kk(.13))})}
 
 /* колонка в WebGL: ті самі картинки, крізь ледь помітну лінзу, з розмитими краями */
 function makeStrip(){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},main=gl.getParameter(gl.CURRENT_PROGRAM),P=gl.createProgram();
@@ -87,7 +96,7 @@ function makeStrip(){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource
 function drawRow(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,0);
- figs.forEach((f,i)=>{const r=f.getBoundingClientRect();if(r.right<-20||r.left>V+20||r.bottom<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
+ mobRects().forEach((r,i)=>{if(r.right<-20||r.left>V+20||r.bottom<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.useProgram(main);if(post)edges(V/2,H/2,EDGE?V*EDGE*1.7:0,dk?.04:1);else gl.enable(gl.DEPTH_TEST)}
 function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip,X=LAY.x+LAY.w/2;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
