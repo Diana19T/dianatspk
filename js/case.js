@@ -30,7 +30,7 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  root.style.setProperty('--ac',p.accent||'#4885dd');
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><b>${String(k+1).padStart(2,'0')}</b><span>${t}</span></button>`).join('')}</div>
  <div class="wrap"><h1 class="sr">${p.name}</h1>${story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
- <button id="next"><span>ДАЛІ</span><b>${n.name}</b></button><div id="chip" aria-hidden="true"></div><i class="ec"></i><i class="ec"></i>`;
+ <button id="next"><span>ДАЛІ</span><b>${n.name}</b></button><div id="chip" aria-hidden="true"></div><div class="ec"><i></i><i></i><i></i><i></i></div><div class="ec"><i></i><i></i><i></i><i></i></div>`;
  txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
@@ -65,7 +65,7 @@ function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=s
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,X,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,FISH*csV);
  slots.forEach((_,i)=>{const y=slotY(i)+LAY.h/2-cs;if(y<-LAY.h||y>H+LAY.h)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,LAY.h);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
- gl.useProgram(main);if(post)edges(X,H/2,H*EDGE,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.4);else gl.enable(gl.DEPTH_TEST)}
+ gl.useProgram(main);if(post)edges(X,H/2,0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.4);else gl.enable(gl.DEPTH_TEST)}
 
 /* клік по порожньому місцю закриває роботу, біля курсора видно підказку */
 function caseEvents(){const box=$('#case'),pill=$('#pill'),blank=e=>view=='case'&&S.o>.9&&!mob&&!e.target.closest('.txt,#scale,figure,button,a')&&(steps.length<2||e.clientX>760*LAY.k+$('.txt').offsetWidth+30||e.clientX<LAY.x);
