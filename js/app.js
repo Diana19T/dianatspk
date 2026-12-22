@@ -158,7 +158,7 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)}
 /* клік по картці над або під рамкою (на телефоні: збоку від рамки) повертає колесо на один крок */
 addEventListener('click',e=>{if(moved||view!='index'||e.target!=document.body&&e.target!=document.documentElement)return;const r=$('#frame').getBoundingClientRect();if(mob){if(e.clientY>r.top&&e.clientY<r.bottom)turnBy(e.clientX<r.left?-1:1);return}if(e.clientX<r.left||e.clientX>r.right)return;turnBy(e.clientY<r.top?-1:1)});
 $('#frame').onclick=()=>{if(!moved)location.hash=view=='index'?PROJECTS[cur].id:'works'};
-const theme=d=>{root.classList.toggle('dark',d);$('#theme').setAttribute('aria-checked',d);try{localStorage.setItem('dt-wheel-theme',d?1:0)}catch{}};
+const theme=d=>{root.classList.toggle('dark',d);$('#theme').textContent=d?'СВІТЛА ВЕРСІЯ':'ТЕМНА ВЕРСІЯ';try{localStorage.setItem('dt-wheel-theme',d?1:0)}catch{}};
 $('#theme').onclick=()=>theme(!root.classList.contains('dark'));try{if(localStorage.getItem('dt-wheel-theme')==1)theme(true)}catch{}
 /* Скрол. Сторінка не прокручується: рух додається до цілі F, а картки плавно її наздоганяють.
    Мишка: один клік коліщатка = одна робота. Тачпад: ціль їде за пальцями; коли рух стихає, доводиться до найближчої роботи.
