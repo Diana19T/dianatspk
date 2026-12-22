@@ -13,14 +13,14 @@ function drafts(p){const [mw,mh]=MAINS[p.id],[l,r]=SIDES[p.id],v=(x,y,h)=>[x,y,h
  return [[s(M),s(A,{part:'all'})],[s(M,{wire:1}),s(M)],[s(L,{wire:1,part:'side'}),s(A,{wire:1,part:'all'}),s(R,{wire:1,part:'side'})],[s(L,{part:'side'}),s(R,{part:'side'})],[s(v(-mw*.2,-mh*.22,hm*.5)),s(v(mw*.18,mh*.16,hm*.5))],[s(M,{bg:soft}),s(L,{part:'side',bg:ink}),s(R,{part:'side',bg:soft})],[s(M)]]}
 
 let cs=0,csV=0,cA=0,caseI=-1,slots=[],starts=[],total=1,strip=null,shotTex=[],LAY={x:0,w:1,h:1,g:14,k:1},actSec=-1,steps=[],stepOf=[],actStep=-1,txts=[],figs=[],tops=[],dimA=[];
-function caseLayout(){const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:22,w:V-44,h:(V-44)/SHOT_AR,g:14,top:64}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
+function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:22,w:V-80,h:(V-80)/SHOT_AR,g:10,top:64}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
  const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]])s.setProperty(n,v+'px');
  total=LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
 function caseMeasure(){if(!figs.length)return;if(mob){tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
 const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.top+i*(LAY.h+LAY.g);
 /* куди летить картка з головної */
-function caseRect(){return{x:LAY.x,w:LAY.w,h:LAY.h,y:Math.max(-LAY.h-40,slotY(0)-cs)}}
+function caseRect(){const f=mob&&figs[0],w=f?f.offsetWidth||LAY.w:LAY.w,h=f?f.offsetHeight||LAY.h:LAY.h;return{x:LAY.x,w,h,y:Math.max(-h-40,slotY(0)-cs)}}
 
 function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!='undefined'&&CASES[p.id],box=$('#case');caseI=i;slots=[];starts=[];steps=[];stepOf=[];
  const names=[],add=(u,k)=>{slots.push(u);stepOf.push(k)};
@@ -30,13 +30,17 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  const fig=k=>`<figure><img alt="${p.name}, екран ${k+1}" src="${slots[k]}"></figure>`,art=k=>`<article class="txt" data-s="${k}">${steps[k].html}</article>`;
  root.style.setProperty('--ac',p.accent||'#4885dd');
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><b>${String(k+1).padStart(2,'0')}</b><span>${t}</span></button>`).join('')}</div>
- <div class="wrap"><h1 class="sr">${p.name}</h1>${story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
+ <div class="wrap"><h1 class="sr">${p.name}</h1>${mob?`<div class="sl">${slots.map((_,k)=>fig(k)).join('')}</div><div class="tx">${steps.map((_,j)=>art(j)).join('')}</div>`:story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
  <button id="next"><span>ДАЛІ</span><b>${n.name}</b></button><div id="chip" aria-hidden="true"></div><div class="ec"><i></i><i></i><i></i><i></i></div><div class="ec"><i></i><i></i><i></i><i></i></div>`;
- txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
+ txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;if(mob)slideEvents(box);caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
  if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1))));sig=''}catch{root.classList.remove('gl')}})}
  scaleTicks()}
+/* телефон: картинки гортаються вбік, під ними текст тієї картинки, що зараз у кадрі */
+function slideEvents(box){const sl=box.querySelector('.sl'),pick=()=>{const f=figs[0],w=f?f.offsetWidth+LAY.g:1,i=cl(Math.round(sl.scrollLeft/w),0,slots.length-1),a=stepOf[i]??0;
+ if(a!=actStep){actStep=a;txts.forEach((e,k)=>e.classList.toggle('on',k==a))}let c=0;starts.forEach((t,k)=>{if(t<=i)c=k});if(c!=actSec){actSec=c;const n=box.querySelectorAll('#scale button')[c];if(n)$('#chip').innerHTML=n.innerHTML}};
+ sl.addEventListener('scroll',pick,{passive:true});pick()}
 /* фокус їде від верху до низу вікна разом зі скролом, тому й перший, і останній розділ досяжні */
 const maxS=()=>Math.max(1,total-H),focusAt=c=>{const m=maxS(),h=LAY.h,a=h*.5,z=H-h*.5,M=mob?H*.5:H*.42,r=Math.min(m*.3,h*2),e=Math.min(m*.3,h*3);return c+(c<r?a+(M-a)*c/r:c>m-e?z+(M-z)*(m-c)/e:M)},focus=()=>focusAt(cs),
  scrollFor=y=>{let a=0,b=maxS();for(let i=0;i<24;i++){const c=(a+b)/2;focusAt(c)<y?a=c:b=c}return a},secScroll=k=>k?scrollFor(slotY(starts[k])+LAY.h*.45):0;
@@ -51,7 +55,7 @@ function scaleDraw(){const f=focus()/total*(TICKS-1);if(Math.abs(f-lastF)<.01||!
  if(a!=actSec){actSec=a;document.querySelectorAll('#scale button').forEach((b,k)=>b.setAttribute('aria-current',k==a));const b=$(`#scale button[data-k="${a}"]`);if(b)$('#chip').innerHTML=b.innerHTML}}
 
 function caseTick(kk){const on=view=='case';if(!on&&S.o<=0)return;const t=$('#case').scrollTop,d=t-cs;if(on)cs=calm||mob||!glOk?t:Math.abs(d)<.3?t:cs+d*kk(.14);
- const v=calm?0:cl(Math.abs(d)/240,0,1);csV+=(v-csV)*kk(v>csV?.12:.07);if(csV<.002)csV=0;cA+=((on&&S.o>.55?1:0)-cA)*kk(.11);if(cA>.997&&on)cA=1;if(on){stepDraw();scaleDraw()}dimA.forEach((v,k)=>{const t=steps.length>1&&on&&S.o>.9&&stepOf[k]!=actStep?DIM:1;dimA[k]=Math.abs(t-v)<.004?t:v+(t-v)*(calm?1:kk(.13))})}
+ const v=calm?0:cl(Math.abs(d)/240,0,1);csV+=(v-csV)*kk(v>csV?.12:.07);if(csV<.002)csV=0;cA+=((on&&S.o>.55?1:0)-cA)*kk(.11);if(cA>.997&&on)cA=1;if(on&&!mob){stepDraw();scaleDraw()}dimA.forEach((v,k)=>{const t=steps.length>1&&on&&S.o>.9&&stepOf[k]!=actStep?DIM:1;dimA[k]=Math.abs(t-v)<.004?t:v+(t-v)*(calm?1:kk(.13))})}
 
 /* колонка в WebGL: ті самі картинки, крізь ледь помітну лінзу, з розмитими краями */
 function makeStrip(){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},main=gl.getParameter(gl.CURRENT_PROGRAM),P=gl.createProgram();
