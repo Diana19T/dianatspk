@@ -43,7 +43,7 @@ let tickEls=[],tickOf=[],lastF=-1;
 function scaleTicks(){tickEls=[...document.querySelectorAll('#scale i')];lastF=-1;tickOf=starts.map(s=>Math.round((slotY(s)-LAY.top)/total*(TICKS-1)));document.querySelectorAll('#scale button').forEach((b,k)=>b.style.top=tickOf[k]/(TICKS-1)*100+'%')}
 /* який текст показувати: той, чия картка зараз у фокусі */
 function stepDraw(){const f=focus();let a=0;steps.forEach((s,k)=>{if(slotY(s.at)-LAY.g/2<=f)a=k});
- if(a!=actStep){actStep=a;txts.forEach((e,k)=>e.classList.toggle('on',k==a));$('#next').classList.toggle('ov',!mob&&!!txts[a]._o);if(!mob)figs.forEach((e,k)=>e.classList.toggle('dim',steps.length>1&&stepOf[k]!=a))}
+ if(a!=actStep){const dir=a>actStep?1:-1;actStep=a;txts.forEach((e,k)=>{if(k==a){if(!mob){e.style.transition='none';e.style.transform=`translateY(${dir*16}px)`;e.offsetHeight;e.style.transition='';e.style.transform=''}e.classList.add('on')}else if(e.classList.contains('on')){e.classList.remove('on');if(!mob)e.style.transform=`translateY(${-dir*12}px)`}});$('#next').classList.toggle('ov',!mob&&!!txts[a]._o);if(!mob)figs.forEach((e,k)=>e.classList.toggle('dim',steps.length>1&&stepOf[k]!=a))}
  const e=txts[a];if(!mob&&e){const y0=slotY(steps[a].at),y1=a<steps.length-1?slotY(steps[a+1].at):total;e.style.setProperty('--sh',e._o?-e._o*cl(((f-y0)/(y1-y0)-.2)/.6,0,1)+'px':'0px')}}
 function scaleDraw(){const f=focus()/total*(TICKS-1);if(Math.abs(f-lastF)<.01||!tickEls.length)return;lastF=f;let a=0;starts.forEach((s,k)=>{if(slotY(s)<=focus()+1)a=k});const cur=Math.round(f);
  tickEls.forEach((e,i)=>{const d=i-f,w=(tickOf.includes(i)?16:i%5==0?12:8.5)+9*Math.exp(-d*d/3.2);e.style.transform=`scaleX(${(w/25).toFixed(3)})`;e.className=i==cur?'now':i<cur?'past':''});
