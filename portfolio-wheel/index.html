@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diana Tsiupka, колесо</title>
+<meta name="claude:search" content="Головна сторінка портфоліо UX/UI дизайнерки: роботи стоять на колесі, що обертається під час скролу, у проміжках видно його задній бік. Рамка в центрі, світла й темна версії. Portfolio home page with a rotating 3D wheel of works.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Martian+Mono:wdth,wght@75,800&family=Onest:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="wait" data-view="index">
+<div id="loader" role="status" aria-label="Сайт завантажується"><canvas></canvas></div>
+<script>try{if(localStorage.getItem('dt-wheel-theme')==1)document.documentElement.classList.add('dark')}catch{}</script>
+<script src="js/loader.js"></script>
+<div id="amb" class="fx" aria-hidden="true"><canvas width="48" height="32"></canvas><canvas width="48" height="32"></canvas></div>
+
+<canvas id="wheel" class="fx" aria-hidden="true"></canvas><div id="flat" class="fx" aria-hidden="true"><div class="in"></div></div><i class="fx eb"></i><i class="fx eb"></i><div id="lens" class="fx" aria-hidden="true"><img alt=""></div>
+<div class="fx ln h" id="l3"></div><div class="fx ln h" id="l4"></div>
+<button id="frame" class="fx"><i></i><i></i><i></i><i></i></button>
+<div class="fx tag idx" id="tagA"></div><div class="fx tag idx" id="tagB"></div>
+<div class="fx rule" id="rx"></div><div class="fx rule" id="ry"></div><div class="fx mk" id="mx"></div><div class="fx mk" id="my"></div>
+<header><a id="name" href="#works">DIANA TSIUPKA</a><button id="theme">ТЕМНА ВЕРСІЯ</button><nav aria-label="Меню"><a href="#about">ПРО МЕНЕ</a><a href="#contacts">КОНТАКТИ</a></nav></header>
+<a id="close" href="#works">ЗАКРИТИ</a>
+<div id="rib" class="idx" aria-label="Проєкти"></div>
+<ul id="list" class="idx" aria-label="Проєкти"></ul><p id="desc" class="idx" aria-live="polite"></p>
+<!-- ПРО МЕНЕ: звичайна сторінка зі скролом. Великий текст: .big, дрібний: .sm, таблиці: .rows -->
+<main class="page" id="about" tabindex="-1" aria-label="Про мене">
+ <img class="me" src="img/diana.jpg" alt="Діана Цюпка, чорно-білий портрет" width="879" height="1099">
+ <h1 class="big in">Я Діана Цюпка, продуктова дизайнерка з Києва. Проєктувала <a class="th" href="#vetlyx" data-pic="img/vetlyx-mini.jpg" aria-label="Відкрити Vetlyx"><img src="img/vetlyx-icon.jpg" alt=""></a> Vetlyx і <a class="th" href="#finmap" data-pic="img/finmap-mini.jpg" aria-label="Відкрити Finmap"><img src="img/finmap-icon.jpg" alt=""></a> Finmap у команді, а <a class="th" href="#jorg" data-pic="img/jorg-mini.jpg" aria-label="Відкрити JORG"><img src="img/jorg-icon.jpg" alt=""></a> JORG самостійно. Починаю з проблеми користувача й бізнес-цілі, а закінчую простим рішенням, яке <span class="out">можна втілити.</span></h1>
+
+ <section class="g"><h2>Підхід</h2><div class="two sm">
+  <p>Маю практичний досвід повного циклу: від discovery та user research до Hi-Fi прототипів, usability-тестування й ітерацій на основі даних. У Finmap перепроєктувала онбординг, і успішність ключових завдань зросла з 36–72% до 91–100%.</p>
+  <p>Розумію технічний контекст і базову логіку передачі дизайну в розробку. Швидко опановую нові типи завдань, а фідбек перетворюю на конкретні покращення. Приділяю увагу логіці, структурі та простоті взаємодії.</p></div></section>
+
+ <section class="g"><h2>Досвід</h2><div>
+  <h3>У команді</h3><div class="rows">
+   <a href="#vetlyx"><span>Жовтень 2025 – січень 2026</span><span>Vetlyx Pro / Care</span><span>Онлайн-запис до ветклінік</span></a>
+   <a href="#finmap"><span>Січень – березень 2026</span><span>Finmap</span><span>Онбординг, фінтех, B2B SaaS</span></a></div>
+  <h3>Самостійно</h3><div class="rows">
+   <a href="#jorg"><span>2026</span><span>JORG</span><span>E-commerce, дизайн і код</span></a>
+   <div><span>Фриланс</span><span>Замовник зі США</span><span></span></div></div></div></section>
+
+ <section class="g"><h2>Навчання</h2><div>
+  <h3>PRJCTR</h3><div class="rows"><div><span>Жовтень 2025 – лютий 2026</span><span>UX Design Advanced</span><span>Золотий сертифікат</span></div></div>
+  <h3>GoIT</h3><div class="rows"><div><span>Лютий – серпень 2025</span><span>UI/UX Design</span><span>Основи UX/UI, mobile design</span></div></div></div></section>
+
+ <section class="fb"><h2>Фідбек</h2>
+  <blockquote class="big in">«Ти отримала золотий сертифікат. Це важлива відзнака, і вона з’явилась не випадково. Основна причина – це твоя висока залученість у процес і помітний прогрес від першого проєкту до другого»</blockquote><p class="sm by">Куратор курсу UX Design Advanced, PRJCTR</p>
+  <div class="three sm"><figure><blockquote>«Вміння бачити дизайн крізь призму реалізації – сильна перевага, яка робить рішення більш реалістичними і практичними»</blockquote><figcaption>З фідбеку на курсі</figcaption></figure>
+  <figure><blockquote>«Допитливість і прагнення розібратись, а не просто запитати готову відповідь – це те, що формує глибоке розуміння»</blockquote><figcaption>З фідбеку на курсі</figcaption></figure>
+  <figure><blockquote>«Ще одна дуже сильна сторона, а саме твоя ініціативність. Ти достатньо часто погоджувалася брати нові задачі: інтерв’ю, дослідження, нові типи роботи»</blockquote><figcaption>Куратор курсу</figcaption></figure></div></section>
+
+ <section class="g"><h2>Навички</h2><dl class="sk sm">
+  <dt>Product і UX Research</dt><dd>Desk Research, Competitor Analysis, POP/POD-аналіз, User Interviews, Affinity Mapping, User Personas, JTBD, Customer Journey Mapping, How Might We, матриця пріоритезації</dd>
+  <dt>Product Design</dt><dd>User Flows, Information Architecture, Low-Fi та Hi-Fi Wireframes, інтерактивні прототипи, Usability Testing, Interaction Design, UX Writing, Card Sorting, Tree Testing</dd>
+  <dt>UI Design</dt><dd>Design Systems, Components, Variants, Auto Layout, Typography, Color, Responsive Design, Accessibility</dd>
+  <dt>Інструменти</dt><dd>Figma, FigJam, Photoshop, Illustrator, Midjourney, Claude, GitHub, Visual Studio Code</dd>
+  <dt>Розробка</dt><dd>HTML/CSS (базовий рівень), Next.js і TypeScript з AI-асистентом</dd></dl></section>
+ <a class="big end" href="#contacts">Перейти до контактів</a>
+</main>
+
+<main class="page" id="contacts" tabindex="-1" aria-label="Контакти"><h1 class="sr">Контакти</h1>
+ <button id="copy" aria-label="Скопіювати пошту tarasenkod319@gmail.com"><span id="mail"><span>tarasenkod319</span><span>@gmail.com</span></span></button>
+ <ul class="ct">
+  <li><h2>Пошта</h2><a href="mailto:tarasenkod319@gmail.com">tarasenkod319@gmail.com</a></li>
+  <li><h2>Telegram</h2><a href="https://t.me/dian_na96" target="_blank" rel="noopener">@dian_na96</a></li>
+  <li><h2>LinkedIn</h2><a href="https://www.linkedin.com/in/diana-tarasenko" target="_blank" rel="noopener">diana-tarasenko</a></li>
+  <li><h2>Behance</h2><a href="https://www.behance.net/28e28706" target="_blank" rel="noopener">28e28706</a></li></ul>
+ <span class="sr" id="said" role="status"></span>
+</main>
+<div class="pb" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="pb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="peek" aria-hidden="true"><img alt=""></div>
+<article class="pane" id="case" tabindex="-1" aria-label="Проєкт"></article>
+<div id="pill" aria-hidden="true"></div>
+<script src="js/projects.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/case.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
