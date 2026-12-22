@@ -179,7 +179,7 @@ addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const p=mob?e.c
 const drop=()=>{if(drag&&moved){F=intent();wh.done=true}drag=null;setTimeout(()=>moved=false,0)};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);addEventListener('blur',drop);
 addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('hashchange',route);
-addEventListener('resize',()=>measure());document.fonts?.load("800 40px 'Martian Mono'").then(()=>mailFit(),()=>{});document.fonts?.ready.then(mailFit);caseEvents();
+addEventListener('resize',()=>measure());document.fonts?.load('400 40px Onest').then(()=>mailFit(),()=>{});document.fonts?.ready.then(mailFit);caseEvents();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view!='index')location.hash='works';if(view=='index'&&/^Arrow/.test(e.key)){e.preventDefault();turnBy(/Down|Right/.test(e.key)?1:-1)}});
 measure();setCur(I);route();
 /* колесо й лінії стартують, коли літера D закінчила; сторінка повідомляє їй, що картинки й шрифти вже тут */
