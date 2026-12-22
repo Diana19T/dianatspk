@@ -8,7 +8,7 @@ const PROJECTS=[
  {id:'jorg',site:'https://jorg-website.vercel.app/',accent:'#9a6a35',name:'JORG',a:'UI DESIGN',b:'E-COMMERCE',bg:'#8a6b3f',cover:'img/jorg-cover.jpg',coverMobile:'img/jorg-mob.jpg',
   desc:'Концепт інтернет-магазину для ювелірного бренду: від дослідження до Hi-Fi екранів і базової реалізації в коді.',},
  {id:'tasty-bakery',accent:'#0b7a48',meta:[['РІК','2026'],['СФЕРА','КОНДИТЕРСЬКА, B2B']],card:[0,0,430,538],name:'TASTY BAKERY',a:'UI DESIGN',b:'FRONTEND',bg:'#0B3924',box:[780,520],cover:'',coverMobile:'',desc:'Мобільне B2B-меню кондитерської: каталог для перегляду, замовлення йдуть у Telegram. Дизайн і код, 2026.'},
- {id:'nexus',site:'https://nexus-pink-five-58.vercel.app/index.html',accent:'#e0481c',meta:[['РІК','2026'],['СФЕРА','DIGITAL-СТУДІЯ']],card:[0,0,790,988],name:'NEXUS',a:'WEB DESIGN',b:'FRONTEND',bg:'#ff5b2e',box:[790,527],solo:1,cover:'',coverMobile:'',desc:'Сайт креативної digital-студії: п’ять сторінок і скрол-анімації. Дизайн і код, 2026.'}];
+ {id:'nexus',site:'https://nexus-pink-five-58.vercel.app/index.html',accent:'#e0481c',meta:[['РІК','2026'],['СФЕРА','DIGITAL-СТУДІЯ']],card:[0,0,790,988],name:'NEXUS',a:'WEB DESIGN',b:'FRONTEND',bg:'#ff5b2e',box:[790,527],solo:1,cover:'img/nexus-cover.jpg',coverMobile:'img/nexus-mob.jpg',desc:'Сайт креативної digital-студії: п’ять сторінок і скрол-анімації. Дизайн і код, 2026.'}];
 /* ===== Тимчасові малюнки замість скріншотів ===== */
 const G='#9b9b9b';
 function draw(wire,fn,card){let o='';const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
