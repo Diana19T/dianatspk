@@ -58,12 +58,12 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 .fb{margin-top:clamp(110px,13vw,210px)}.fb>h2{position:absolute;margin-top:calc(var(--big)*.42)}.fb .by{margin:22px 0 0 calc(var(--b) - var(--px));color:var(--mid)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin:64px 0 0 calc(var(--b) - var(--px))}.three blockquote{color:var(--strong)}.three figcaption{margin-top:10px;color:var(--mid)}
 .sk{display:grid;grid-template-columns:minmax(150px,.52fr) 1fr;gap:14px 20px;max-width:980px}.sk dt{color:var(--strong)}
-.page .end{display:block;width:fit-content;margin:clamp(110px,13vw,210px) 0 max(110px,17vh) calc(var(--b) - var(--px));border-bottom:2px solid currentColor;line-height:1.15}.page .end:hover{color:var(--mid)}
+#about{padding-bottom:max(110px,17vh)}
 /* контакти: великий текст і таблиці, блок по центру екрана */
 #contacts .cw{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:110px 0 80px}#contacts .g{margin-top:clamp(64px,7vw,120px)}.ul{border-bottom:2px solid currentColor;transition:color .2s}.ul:hover{color:var(--mid)}
 /* розмиття країв, як на головній (шейдер у app.js: EDGE=.05, BLUR=24, розчинення .7): смуга 5% висоти, розмиття росте до краю, край розчиняється у фоні */
 .pb,.ec{--bz:2.9vh;position:fixed;left:0;right:0;top:0;height:5vh;pointer-events:none}.pb+.pb,.ec+.ec{top:auto;bottom:0;transform:scaleY(-1)}
-.pb{z-index:8;visibility:hidden;opacity:0;transition:opacity .3s}[data-view=about] .pb{visibility:visible;opacity:1;transition:opacity .5s .4s}.ec{z-index:1}#next{z-index:2}
+.pb{z-index:8;visibility:hidden;opacity:0;transition:opacity .3s}[data-view=about] .pb{visibility:visible;opacity:1;transition:opacity .5s .4s}.pb.pt{height:max(5vh,100px)}.ec{z-index:1}#next{z-index:2}
 .pb i,.ec i{position:absolute;inset:0}.pb i:nth-child(1),.ec i:nth-child(1){backdrop-filter:blur(calc(var(--bz)*.11));-webkit-backdrop-filter:blur(calc(var(--bz)*.11));-webkit-mask:linear-gradient(#000 60%,transparent 90%);mask:linear-gradient(#000 60%,transparent 90%)}.pb i:nth-child(2),.ec i:nth-child(2){backdrop-filter:blur(calc(var(--bz)*.33));-webkit-backdrop-filter:blur(calc(var(--bz)*.33));-webkit-mask:linear-gradient(#000 35%,transparent 65%);mask:linear-gradient(#000 35%,transparent 65%)}.pb i:nth-child(3),.ec i:nth-child(3){backdrop-filter:blur(calc(var(--bz)*.63));-webkit-backdrop-filter:blur(calc(var(--bz)*.63));-webkit-mask:linear-gradient(#000 15%,transparent 45%);mask:linear-gradient(#000 15%,transparent 45%)}.pb i:nth-child(4),.ec i:nth-child(4){backdrop-filter:blur(calc(var(--bz)*1));-webkit-backdrop-filter:blur(calc(var(--bz)*1));-webkit-mask:linear-gradient(#000 0%,transparent 25%);mask:linear-gradient(#000 0%,transparent 25%)}
 .pb:after,.ec:after{content:'';position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 39%,transparent) 25%,color-mix(in srgb,var(--bg) 17%,transparent) 50%,color-mix(in srgb,var(--bg) 4%,transparent) 75%,transparent)}
 #peek{position:fixed;left:0;top:0;z-index:9;width:min(330px,24vw);aspect-ratio:3/2;pointer-events:none;overflow:hidden;clip-path:inset(50%);transition:clip-path .35s cubic-bezier(.2,.8,.2,1)}#peek.on{clip-path:inset(0)}#peek img{display:block;width:100%;height:100%;object-fit:cover}
@@ -113,6 +113,6 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
  #about .me{width:34vw;margin:96px 0 18px}.page .g{display:block;margin-top:76px}.page .g>h2,.fb>h2{font-size:14px;margin:0 0 14px;position:static}
  .two,.three{display:grid;grid-template-columns:1fr;gap:18px;margin-left:0}.three{gap:26px;margin-top:44px}.fb{margin-top:96px}.fb .by{margin-left:0}
  .rows>*{grid-template-columns:1fr;padding:11px 8px}.rows>*>:first-child{color:var(--mid);font-size:14px}.rows a:hover>:first-child{color:inherit}.rows span:empty{display:none}
- .sk{grid-template-columns:1fr;gap:2px}.sk dd{margin-bottom:16px!important}.page .end{margin:96px 0 130px}
+ .sk{grid-template-columns:1fr;gap:2px}.sk dd{margin-bottom:16px!important}
  #peek{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
