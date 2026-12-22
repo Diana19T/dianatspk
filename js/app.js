@@ -103,7 +103,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
  const kk=k=>calm?1:1-Math.pow(1-k,dt*60);         // ті самі коефіцієнти, однакова швидкість на 60 і 120 Гц
  if(view=='index'){settle(now);
   /* м'яка пружина: плавний розгін і гальмування, без ривка на старті */
-  if(calm){I=F;Iv=0}else{const n=Math.max(1,Math.ceil(dt/.008)),hh=dt/n;for(let j=0;j<n;j++){Iv+=(W0*W0*(F-I)-2*W0*Iv)*hh;Iv=cl(Iv,-5.5,5.5);I+=Iv*hh}if(Math.abs(F-I)<.0004&&Math.abs(Iv)<.002){I=F;Iv=0}}
+  if(calm){I=F;Iv=0}else if(drag&&moved){const p=I;I+=(F-I)*kk(.5);Iv=cl((I-p)/Math.max(dt,.001),-5.5,5.5)}else{const n=Math.max(1,Math.ceil(dt/.008)),hh=dt/n;for(let j=0;j<n;j++){Iv+=(W0*W0*(F-I)-2*W0*Iv)*hh;Iv=cl(Iv,-5.5,5.5);I+=Iv*hh}if(Math.abs(F-I)<.0004&&Math.abs(Iv)<.002){I=F;Iv=0}}
   setCur(mod(Math.round(I),N))}
  const tt=view=='index'&&!calm?ease(cl((Math.abs(Iv)-.4)/3.2,0,1)):0;turn+=(tt-turn)*kk(tt>turn?.09:.06);if(Math.abs(turn)<.0005)turn=0;   // під час обертання колесо трохи відходить назад, без повороту вбік
  const q=calm?1:1-Math.exp(-dt*6),tx=0,to=view=='case'?1:0,tp=view=='about'||view=='contacts'?1:0;S.p+=(tp-S.p)*q;
@@ -172,9 +172,9 @@ addEventListener('wheel',e=>{if(view!='index'||e.ctrlKey)return;e.preventDefault
  if(wh.done||now<wh.hold)return;
  if(wh.mag<wh.peak*.25){F=intent();wh.done=true;return}
  F=cl(F+dir*Math.min(m*.01,Math.min(gap,24)*.0028),I-1.3,I+1.3)},{passive:false});
-addEventListener('pointerdown',e=>{moved=false;if(!e.button&&e.isPrimary&&view=='index'){drag={y:e.clientY,y0:e.clientY,x:e.clientX,x0:e.clientX};wh.s=Math.round(F)}});
-addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const p=mob?e.clientX:e.clientY,k=mob?'x':'y';if(!moved&&Math.abs(p-drag[k+'0'])<6)return;moved=true;F-=(p-drag[k])/(mob?ARC:240);drag[k]=p});
-const drop=()=>{if(drag&&moved){F=intent();wh.done=true}drag=null;setTimeout(()=>moved=false,0)};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);addEventListener('blur',drop);
+addEventListener('pointerdown',e=>{moved=false;if(!e.button&&e.isPrimary&&view=='index'){drag={y:e.clientY,y0:e.clientY,x:e.clientX,x0:e.clientX,v:0,t:e.timeStamp};wh.s=Math.round(F)}});
+addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const p=mob?e.clientX:e.clientY,k=mob?'x':'y';if(!moved&&Math.abs(p-drag[k+'0'])<6)return;moved=true;const dF=-(p-drag[k])/(mob?ARC:240),now=e.timeStamp,dt=Math.max(4,now-drag.t);drag.v+=(dF/dt*1000-drag.v)*.4;drag.t=now;F+=dF;drag[k]=p});
+const drop=e=>{if(drag&&moved){const v=(e&&e.timeStamp||performance.now())-drag.t>100?0:drag.v;if(Math.abs(v)>1.1){const r=Math.round(I);F=cl(Math.round(F+v*.16),r-2,r+2);if(Math.sign(F-wh.s)!=Math.sign(v))F=wh.s+Math.sign(v)}else F=intent();wh.done=true}drag=null;setTimeout(()=>moved=false,0)};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);addEventListener('blur',drop);
 addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('hashchange',route);
 addEventListener('resize',()=>measure());caseEvents();
