@@ -13,8 +13,8 @@ function drafts(p){const [mw,mh]=MAINS[p.id],[l,r]=SIDES[p.id],v=(x,y,h)=>[x,y,h
  return [[s(M),s(A,{part:'all'})],[s(M,{wire:1}),s(M)],[s(L,{wire:1,part:'side'}),s(A,{wire:1,part:'all'}),s(R,{wire:1,part:'side'})],[s(L,{part:'side'}),s(R,{part:'side'})],[s(v(-mw*.2,-mh*.22,hm*.5)),s(v(mw*.18,mh*.16,hm*.5))],[s(M,{bg:soft}),s(L,{part:'side',bg:ink}),s(R,{part:'side',bg:soft})],[s(M)]]}
 
 let cs=0,csV=0,cA=0,caseI=-1,slots=[],starts=[],total=1,strip=null,shotTex=[],LAY={x:0,w:1,h:1,g:14,k:1},actSec=-1,steps=[],stepOf=[],actStep=-1,txts=[],figs=[],tops=[],dimA=[];
-function caseLayout(){const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:16,w:V-32,h:(V-32)/SHOT_AR,g:14,top:64}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
- const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-36)],['--rh',293*k]])s.setProperty(n,v+'px');
+function caseLayout(){const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:18,w:V-36,h:(V-36)/SHOT_AR,g:14,top:64}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
+ const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-18)],['--rh',293*k]])s.setProperty(n,v+'px');
  total=LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
 function caseMeasure(){if(!figs.length)return;if(mob){tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
