@@ -25,12 +25,6 @@ button,a{font:inherit;color:inherit;text-decoration:none;letter-spacing:inherit}
 .nogl.hz .eb{width:8%;height:100%;-webkit-mask:linear-gradient(90deg,#000 25%,transparent);mask:linear-gradient(90deg,#000 25%,transparent)}.nogl.hz .eb+.eb{left:auto;right:0;transform:scaleX(-1)}
 /* завантаження */
 #loader{position:fixed;inset:0;z-index:100;background:#000;cursor:progress;transition:opacity .3s}#loader canvas{display:block;width:100%;height:100%}#loader.out{opacity:0;pointer-events:none}.wait .ln,.wait #frame{visibility:hidden}
-/* лінійки по краях */
-.rule{z-index:5;pointer-events:none;color:var(--line)}
-#rx{width:100%;height:9px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 50px) 0 0/100% 9px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px) 0 0/100% 4px no-repeat}
-#ry{height:100%;width:9px;background:linear-gradient(currentColor 0 1px,transparent 1px) 0 0/9px 50px repeat-y,linear-gradient(currentColor 0 1px,transparent 1px) 0 0/4px 10px repeat-y}
-.mk{z-index:6;pointer-events:none;color:var(--strong);font-size:10px;line-height:1;opacity:0;transition:opacity .3s}.mk.on{opacity:1}
-#mx{border-left:1px solid;height:15px;padding:5px 0 0 4px}#my{border-top:1px solid;width:15px;padding:3px 0 0 5px}
 /* тексти на місцях із макета */
 header{position:fixed;z-index:10;inset:0 0 auto;pointer-events:none}header a,header button{pointer-events:auto;position:absolute}
 #name{left:36px;top:15px}#theme{left:36px;top:35px;font-size:12px;color:var(--mid)}
@@ -74,7 +68,7 @@ nav{position:absolute;right:38px;top:14px;display:grid;font-size:12px;line-heigh
 .pb{position:fixed;left:0;right:0;top:0;height:max(74px,11vh);z-index:8;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .3s}.pb+.pb{top:auto;bottom:0;transform:scaleY(-1);height:max(56px,9vh)}
 [data-view=about] .pb{visibility:visible;opacity:1;transition:opacity .5s .4s}
 .pb i{position:absolute;inset:0}.pb i:nth-child(1){backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}.pb i:nth-child(2){backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask:linear-gradient(#000 50%,transparent 78%);mask:linear-gradient(#000 50%,transparent 78%)}.pb i:nth-child(3){backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 28%,transparent 58%);mask:linear-gradient(#000 28%,transparent 58%)}.pb i:nth-child(4){backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),transparent 60%);-webkit-mask:linear-gradient(#000 12%,transparent 42%);mask:linear-gradient(#000 12%,transparent 42%)}
-.dark .pb i:nth-child(4){background:none}[data-view=about] .rule,[data-view=contacts] .rule{z-index:9}
+.dark .pb i:nth-child(4){background:none}
 #peek{position:fixed;left:0;top:0;z-index:9;width:min(330px,24vw);aspect-ratio:3/2;pointer-events:none;overflow:hidden;clip-path:inset(50%);transition:clip-path .35s cubic-bezier(.2,.8,.2,1)}#peek.on{clip-path:inset(0)}#peek img{display:block;width:100%;height:100%;object-fit:cover}
 [data-view=about] .ln,[data-view=about] #frame,[data-view=contacts] #frame{opacity:0;pointer-events:none;transition:opacity .25s}
 /* сторінка проєкту */
@@ -98,13 +92,13 @@ nav{position:absolute;right:38px;top:14px;display:grid;font-size:12px;line-heigh
 #scale button:hover{color:var(--strong)}#scale button[aria-current=true]{transform:translate(6px,-50%);color:color-mix(in srgb,var(--ac) 45%,var(--strong))}#scale button[aria-current=true] b{color:var(--ac)}.dark #scale{--lab:color-mix(in srgb,var(--ac) 25%,#c3c9d1)}.dark #scale button:not([aria-current=true]){color:color-mix(in srgb,var(--ac) 20%,#b4bac2)}.dark #scale button[aria-current=true] b,.dark #scale i.now{filter:brightness(1.5)}
 #pill{position:fixed;left:0;top:0;z-index:12;pointer-events:none;background:var(--strong);color:var(--bg);font:11px/1 var(--mono);padding:5px 7px;opacity:0;transition:opacity .15s}#pill.on{opacity:1}
 #chip,.ec{display:none}
-[data-view=case] .rule,[data-view=case] .mk,[data-view=case] .ln,[data-view=case] #frame{opacity:0;transition:opacity .25s;pointer-events:none}
+[data-view=case] .ln,[data-view=case] #frame{opacity:0;transition:opacity .25s;pointer-events:none}
 #close{position:fixed;z-index:11;right:35px;top:14px;font-size:12px;line-height:20px;background:var(--strong);color:var(--bg);padding:2px 8px;display:none}[data-view=case] #close{display:block}[data-view=case] nav,[data-view=case] #theme,[data-view=case] #name{display:none}
 /* поява */
 .intro .h{animation:h 1s cubic-bezier(.7,0,.2,1) both}@keyframes h{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 #rib{display:none}
 /* телефон, вертикально: колесо горизонтальне, лінії вертикальні, тексти в колонці між ними */
-@media(max-width:800px) and (orientation:portrait){.rule,.mk,#list,[data-view=contacts] .ln{display:none}#mail{line-height:1.08;text-align:left}#mail span{display:block}
+@media(max-width:800px) and (orientation:portrait){#list,[data-view=contacts] .ln{display:none}#mail{line-height:1.08;text-align:left}#mail span{display:block}
  .ln.h{width:1px;height:calc(100% - 78px);top:78px}[data-view=case] .ln{opacity:0;transition:opacity .2s .3s}
  .intro .h{animation-name:v}@keyframes v{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
  .tag{font-size:12px}

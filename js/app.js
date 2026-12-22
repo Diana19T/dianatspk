@@ -138,8 +138,7 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
 let checked=false;
 /* скільки треба розгорнути барабан, щоб верхня й нижня картки гарантовано заходили за край вікна, як у макеті */
 function unroll(R,pr,cy){const need=Math.max(cy,H-cy)+14,b=STEPA+165.5*gu/R;for(let e=.2;e<1;e+=.05){const z=mix(R*Math.cos(b),R,e)-R;if(mix(R*Math.sin(b),R*b,e)*pr/(pr-z)>=need)return e}return 1}
-/* ===== ПРО МЕНЕ, КОНТАКТИ: лінійка зліва їде разом зі сторінкою, мініатюри в тексті збільшуються біля курсора ===== */
-for(const e of document.querySelectorAll('.page'))e.addEventListener('scroll',()=>{$('#ry').style.backgroundPositionY=-(e.scrollTop%50)+'px'},{passive:true});
+/* ===== ПРО МЕНЕ, КОНТАКТИ: мініатюри в тексті збільшуються біля курсора ===== */
 {const P=$('#peek');for(const a of document.querySelectorAll('.th')){const at=e=>{const w=P.offsetWidth,h=P.offsetHeight;T(P,cl(e.clientX+18,8,V-w-8),e.clientY+22+h>H-8?e.clientY-h-18:e.clientY+22)};
  a.addEventListener('pointerenter',e=>{if(e.pointerType!='mouse')return;P.firstChild.src=a.dataset.pic;at(e);P.classList.add('on')});a.addEventListener('pointermove',at);a.addEventListener('pointerleave',()=>P.classList.remove('on'));a.addEventListener('click',()=>P.classList.remove('on'))}}
 /* контакти: пошта на всю ширину блока, клік копіює, підказка їде за курсором */
@@ -152,7 +151,7 @@ function mailFit(){const m=$('#mail'),o=GAP,w=V-(mob?16:28);root.style.setProper
 const go=i=>{const c=Math.round(F);let d=mod(i-c,N);if(d>N/2)d-=N;F=c+d;wh.done=true},turnBy=d=>{F=Math.round(F)+d;wh.done=true};   // найкоротшим шляхом по колу
 function route(){const h=location.hash.slice(1),i=PROJECTS.findIndex(p=>p.id==h);
  if(i>=0){if(mod(Math.round(F),N)!=i){I=F=i;Iv=0}setCur(i);if(caseI!=i||view!='case')fillCase(i)}
- view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;if(view=='case')$('#case').focus({preventScroll:true});else $('#pill').classList.remove('on');if(view=='contacts')mailFit();drag=null;wh.done=true;F=Math.round(F);sig='';$('#ry').style.backgroundPositionY='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
+ view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;if(view=='case')$('#case').focus({preventScroll:true});else $('#pill').classList.remove('on');if(view=='contacts')mailFit();drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 $('#rib').onclick=e=>{const b=e.target.closest('button');if(b&&!moved)go(+b.dataset.i)};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
@@ -182,8 +181,6 @@ addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('hashchange',route);
 addEventListener('resize',()=>measure());document.fonts?.load("800 40px 'Martian Mono'").then(()=>mailFit(),()=>{});document.fonts?.ready.then(mailFit);caseEvents();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view!='index')location.hash='works';if(view=='index'&&/^Arrow/.test(e.key)){e.preventDefault();turnBy(/Down|Right/.test(e.key)?1:-1)}});
-addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;T($('#mx'),e.clientX,0);T($('#my'),0,e.clientY);$('#mx').textContent=Math.round(e.clientX);$('#my').textContent=Math.round(e.clientY);$('#mx').classList.toggle('on',e.clientX<V-40&&(e.clientX<4||e.clientX>150));$('#my').classList.toggle('on',e.clientY>60&&e.clientY<H-140)});
-document.addEventListener('pointerleave',()=>document.querySelectorAll('.mk').forEach(m=>m.classList.remove('on')));
 measure();setCur(I);route();
 /* колесо й лінії стартують, коли літера D закінчила; сторінка повідомляє їй, що картинки й шрифти вже тут */
 const begin=()=>{if(started)return;started=true;last=performance.now();document.body.classList.replace('wait','intro');setTimeout(()=>document.body.classList.remove('intro'),1200)};
