@@ -109,7 +109,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
  const q=calm?1:1-Math.exp(-dt*6),tx=0,to=view=='case'?1:0,tp=view=='about'||view=='contacts'?1:0;S.p+=(tp-S.p)*q;
  S.x+=(tx-S.x)*q;S.o+=(to-S.o)*q;if(started)S.k+=(1-S.k)*(1-Math.exp(-dt*3));for(const [k,v] of [['x',tx],['o',to],['p',tp],['k',1]])if(Math.abs(S[k]-v)<.0008)S[k]=v;
  caseTick(kk);const cr=caseRect(),o1=S.o,fw=FW,fh=FH,ap=S.k,out=GAP*(1-cl(o1,0,1)),w=mix(fw,cr.w,o1),h=mix(fh,cr.h,o1),cx=mix(V/2+S.x,cr.x+cr.w/2,o1),cy=mix(mob?TOP+fh/2:H*.5,cr.y+cr.h/2,o1),x=cx-w/2,y=cy-h/2;
- const g=[x,y,w,h,cs,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
+ const g=[x,y,w,h,cs,csX,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
  if(g!=sig){sig=g;
   if(mob){T($('#l3'),x-out,0);T($('#l4'),x+w+out-1,0);T($('#frame'),x-out,y-out,w+out*2,h+out*2);
    root.style.setProperty('--fb',y+h+out+'px');T($('#tagA'),x-out+8,y-out-20);T($('#tagB'),x+w+out-8-$('#tagB').offsetWidth,y+h+out+9);ribbon(y+h+out+58);$('#desc').style.top=y+h+out+92+'px'}
@@ -126,7 +126,7 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
  const Z=$('#lens');Z.style.visibility=op&&S.o<1?'visible':'';if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR)}
  /* барабан: крок дуги 382 px у масштабі макета, тож сусідні картки стоять там, де в Wireframe - 5 */
  const tex=mob?texM:texD,solo=mob&&view!='index',Rr=ARC/STEPA,pr=1600*gu,zo=turn*200*gu+(1-S.k)*900*gu+ease(S.p)*700*gu,ry=(1-S.k)*.7,al=(1-cl(S.o*3,0,1))*(1-cl(S.p*1.7,0,1))*cl(S.k*1.6,0,1),hide=al<=0;
- const col=glOk&&!mob&&S.o>.4&&al<=0;cv.style.visibility=hide&&!col?'hidden':'';$('#flat').style.visibility=hide?'hidden':'';if(col)drawStrip(dk);if(hide)return;
+ const col=glOk&&(!mob||view=='case')&&S.o>.4&&al<=0;cv.style.visibility=hide&&!col?'hidden':'';$('#flat').style.visibility=hide?'hidden':'';if(col)mob?drawRow(dk):drawStrip(dk);if(hide)return;
  if(glOk){if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(U.v,V,H);gl.uniform2f(U.c,cx,cy);gl.uniform2f(U.sz,fw,fh);gl.uniform1f(U.R,Rr);gl.uniform1f(U.ry,ry);gl.uniform1f(U.zo,zo);gl.uniform1f(U.pr,pr);gl.uniform1f(U.un,(mob?.2:unroll(Rr,pr,cy))*S.k);gl.uniform4f(U.f,x,y,x+w,y+h);gl.uniform1f(U.dp,dpr);gl.uniform1f(U.dk,dk);gl.uniform1f(U.hz,mob?1:0);gl.uniform1f(U.hzf,mob?1:0);gl.uniform1f(U.al,al);gl.uniform1f(U.vel,cl(Iv*.35,-1,1));const b=dk?.04:1;gl.uniform3f(U.bg,b,b,b)}
  else $('#flat').style.cssText=`visibility:${hide?'hidden':'visible'};perspective:${pr}px;perspective-origin:${cx}px ${cy}px;opacity:${al}`,$('#flat .in').style.transform=`translate3d(${cx}px,${cy}px,${-Rr-zo}px) ${mob?'rotateX':'rotateY'}(${ry}rad)`;
  for(let j=0;j<M;j++){let a=mod((j-I)*STEPA+Math.PI,Math.PI*2)-Math.PI;const near=1-cl(Math.abs(a)/STEPA,0,1),skip=solo&&near<.5;
