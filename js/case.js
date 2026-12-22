@@ -68,7 +68,7 @@ function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=s
  gl.useProgram(main);if(post)edges(X,H/2,0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.4);else gl.enable(gl.DEPTH_TEST)}
 
 /* клік по порожньому місцю закриває роботу, біля курсора видно підказку */
-function caseEvents(){const box=$('#case'),pill=$('#pill'),blank=e=>view=='case'&&S.o>.9&&!mob&&!e.target.closest('.txt,#scale,figure,button,a')&&(steps.length<2||e.clientX>760*LAY.k+$('.txt').offsetWidth+30||e.clientX<LAY.x);
+function caseEvents(){const box=$('#case'),pill=$('#pill'),blank=e=>view=='case'&&S.o>.9&&!mob&&!e.target.closest('#scale,button,a');
  box.addEventListener('click',e=>{if(blank(e)&&!String(getSelection()))location.hash='works'});
  box.addEventListener('pointermove',e=>{const on=e.pointerType=='mouse'&&blank(e);pill.classList.toggle('on',on);if(on)pill.textContent='КЛІКНИ, ЩОБ ЗАКРИТИ';if(on)pill.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`});
  box.addEventListener('pointerleave',()=>pill.classList.remove('on'))}

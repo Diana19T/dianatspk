@@ -151,13 +151,14 @@ function mailFit(){const m=$('#mail'),o=GAP,w=V-(mob?16:28);root.style.setProper
 const go=i=>{const c=Math.round(F);let d=mod(i-c,N);if(d>N/2)d-=N;F=c+d;wh.done=true},turnBy=d=>{F=Math.round(F)+d;wh.done=true};   // найкоротшим шляхом по колу
 function route(){const h=location.hash.slice(1),i=PROJECTS.findIndex(p=>p.id==h);
  if(i>=0){if(mod(Math.round(F),N)!=i){I=F=i;Iv=0}setCur(i);if(caseI!=i||view!='case')fillCase(i)}
- view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;if(view=='case')$('#case').focus({preventScroll:true});else $('#pill').classList.remove('on');if(view=='contacts')mailFit();drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
+ view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;$('#pill').classList.remove('on');if(view=='case')$('#case').focus({preventScroll:true});if(view=='contacts')mailFit();drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 $('#rib').onclick=e=>{const b=e.target.closest('button');if(b&&!moved)go(+b.dataset.i)};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 /* клік по картці над або під рамкою (на телефоні: збоку від рамки) повертає колесо на один крок */
 addEventListener('click',e=>{if(moved||view!='index'||e.target!=document.body&&e.target!=document.documentElement)return;const r=$('#frame').getBoundingClientRect();if(mob){if(e.clientY>r.top&&e.clientY<r.bottom)turnBy(e.clientX<r.left?-1:1);return}if(e.clientX<r.left||e.clientX>r.right)return;turnBy(e.clientY<r.top?-1:1)});
 $('#frame').onclick=()=>{if(!moved)location.hash=view=='index'?PROJECTS[cur].id:'works'};
+{const f=$('#frame'),P=$('#pill');f.addEventListener('pointermove',e=>{const on=e.pointerType=='mouse'&&view=='index'&&!drag;P.classList.toggle('on',on);if(on){P.textContent='КЛІКНИ, ЩОБ ВІДКРИТИ';P.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}});f.addEventListener('pointerleave',()=>P.classList.remove('on'))}
 const theme=d=>{root.classList.toggle('dark',d);$('#theme').textContent=d?'СВІТЛА ВЕРСІЯ':'ТЕМНА ВЕРСІЯ';try{localStorage.setItem('dt-wheel-theme',d?1:0)}catch{}};
 $('#theme').onclick=()=>theme(!root.classList.contains('dark'));try{if(localStorage.getItem('dt-wheel-theme')==1)theme(true)}catch{}
 /* Скрол. Сторінка не прокручується: рух додається до цілі F, а картки плавно її наздоганяють.
