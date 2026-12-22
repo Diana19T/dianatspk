@@ -60,9 +60,9 @@ nav{position:absolute;right:38px;top:14px;display:flex;align-items:center;gap:20
 .sk{display:grid;grid-template-columns:minmax(150px,.52fr) 1fr;gap:14px 20px;max-width:980px}.sk dt{color:var(--strong)}
 .page .end{display:block;width:fit-content;margin:clamp(110px,13vw,210px) 0 max(110px,17vh) calc(var(--b) - 36px);border-bottom:2px solid currentColor;line-height:1.15}.page .end:hover{color:var(--mid)}
 /* контакти: блок розкривається з рамки колеса до країв, лінії залишаються на своїх місцях (--ft, --fh рахує app.js) */
-#contacts{--e:14px;--blue:#2e3bf5;padding:0;overflow:hidden auto}#contacts:before,#contacts:after{content:'';position:fixed;top:0;bottom:0;left:var(--e);width:1px;background:var(--line);transform:scaleY(0);transition:transform .7s .25s cubic-bezier(.7,0,.2,1)}#contacts:after{left:auto;right:var(--e)}[data-view=contacts] #contacts:before,[data-view=contacts] #contacts:after{transform:none}
-#copy{position:absolute;left:var(--e);right:var(--e);top:var(--ft);height:var(--fh);display:grid;place-items:center;background:var(--blue);color:#fff;overflow:hidden;clip-path:inset(0 calc(50% - var(--fw)/2));transition:clip-path .75s cubic-bezier(.7,0,.2,1)}[data-view=contacts] #copy{clip-path:inset(0)}
-#copy:focus-visible{outline-color:#fff;outline-offset:-8px}#mail{display:block;font:800 60px/1 'Martian Mono',var(--mono);font-stretch:75%;letter-spacing:-.05em;white-space:nowrap}
+#contacts{--e:14px;padding:0;overflow:hidden auto}[data-view=contacts] #pill{background:var(--bg);color:var(--strong)}
+#copy{position:absolute;left:var(--e);right:var(--e);top:var(--ft);height:var(--fh);display:grid;place-items:center;background:var(--strong);color:var(--bg);overflow:hidden;clip-path:inset(0 calc(50% - var(--fw)/2));transition:clip-path .75s cubic-bezier(.7,0,.2,1)}[data-view=contacts] #copy{clip-path:inset(0)}
+#copy:focus-visible{outline-color:var(--bg);outline-offset:-8px}#mail{display:block;font:800 60px/1 'Martian Mono',var(--mono);font-stretch:75%;letter-spacing:-.05em;white-space:nowrap}
 .ct{list-style:none;margin:0;padding:0 calc(var(--e) + 11px) 40px;position:absolute;left:0;right:0;top:calc(var(--ft) + var(--fh) + 20px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
 .page .ct h2{font:800 clamp(16px,1.35vw,24px)/1.3 'Martian Mono',var(--mono);font-stretch:75%;letter-spacing:-.04em;color:var(--strong);margin-bottom:5px}.ct a{font-size:clamp(13px,1vw,17px);line-height:1.5;border-bottom:1px solid var(--line);overflow-wrap:anywhere;transition:border-color .2s}.ct a:hover{border-color:currentColor;color:var(--strong)}
 /* розмиття країв, як на головній: чотири шари, що сильнішають до краю */
@@ -71,7 +71,7 @@ nav{position:absolute;right:38px;top:14px;display:flex;align-items:center;gap:20
 .pb i{position:absolute;inset:0}.pb i:nth-child(1){backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}.pb i:nth-child(2){backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask:linear-gradient(#000 50%,transparent 78%);mask:linear-gradient(#000 50%,transparent 78%)}.pb i:nth-child(3){backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 28%,transparent 58%);mask:linear-gradient(#000 28%,transparent 58%)}.pb i:nth-child(4){backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),transparent 60%);-webkit-mask:linear-gradient(#000 12%,transparent 42%);mask:linear-gradient(#000 12%,transparent 42%)}
 .dark .pb i:nth-child(4){background:none}
 #peek{position:fixed;left:0;top:0;z-index:9;width:min(330px,24vw);aspect-ratio:3/2;pointer-events:none;overflow:hidden;clip-path:inset(50%);transition:clip-path .35s cubic-bezier(.2,.8,.2,1)}#peek.on{clip-path:inset(0)}#peek img{display:block;width:100%;height:100%;object-fit:cover}
-[data-view=about] .ln,[data-view=about] #frame,[data-view=contacts] #frame{opacity:0;pointer-events:none;transition:opacity .25s}
+[data-view=about] .ln,[data-view=contacts] .ln,[data-view=about] #frame,[data-view=contacts] #frame{opacity:0;pointer-events:none;transition:opacity .25s}
 /* сторінка проєкту */
 #case{inset:0;overflow:auto;scrollbar-width:none;outline:none}
 #case .wrap{padding:var(--ct) 0;display:flex;flex-direction:column;gap:var(--cg)}#case figure{margin:0 0 0 var(--cx);width:var(--cw);height:var(--ch);flex:none}#case figure img{display:block;width:100%;height:100%;object-fit:contain}.gl:not(.hz) #case figure img{opacity:0}
@@ -99,7 +99,7 @@ nav{position:absolute;right:38px;top:14px;display:flex;align-items:center;gap:20
 .intro .h{animation:h 1s cubic-bezier(.7,0,.2,1) both}@keyframes h{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 #rib{display:none}
 /* телефон, вертикально: колесо горизонтальне, лінії вертикальні, тексти в колонці між ними */
-@media(max-width:800px) and (orientation:portrait){#list,[data-view=contacts] .ln{display:none}#mail{line-height:1.08;text-align:left}#mail span{display:block}
+@media(max-width:800px) and (orientation:portrait){#list{display:none}#mail{line-height:1.08;text-align:left}#mail span{display:block}
  .ln.h{width:1px;height:calc(100% - 78px);top:78px}[data-view=case] .ln{opacity:0;transition:opacity .2s .3s}
  .intro .h{animation-name:v}@keyframes v{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
  .tag{font-size:12px}
