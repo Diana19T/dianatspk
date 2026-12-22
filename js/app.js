@@ -92,7 +92,7 @@ const W0=9,wh={t:-1e9,s:0,dir:0,mag:0,peak:0,hold:0,n:9,done:true};   // W0: ж�
 let V,H,mob,u,gu,FW,FH,ARC,AR,TOP=0,view='index',cur=-1,I=0,Iv=0,F=0,turn=0,drag=null,moved=false,sig='',amb=0,t0=performance.now();const S={x:0,o:0,p:0,k:calm?1:0};   // p: колесо відійшло вглиб і зникло (Про мене, Контакти)
 const portrait=matchMedia('(max-width:800px) and (orientation:portrait)');
 function measure(){V=innerWidth;H=innerHeight;mob=portrait.matches;root.classList.toggle('hz',mob);u=mob?V/390:Math.min(H/824,V/1440*1.2);gu=u*(mob?1:GROW);AR=mob?.8:1.5;FW=497*gu;FH=331*gu;ARC=382*gu;
- if(mob){FH=Math.min(V*.66/AR,H*.44);FW=FH*AR;ARC=FW*1.095;gu=FW/360;TOP=Math.max(98,(H-FH-200)/2+24);root.style.setProperty('--col',FW-8+'px')}useSet();caseLayout();mailFit();if(caseI>=0)scaleTicks();dpr=Math.min(maxDpr,devicePixelRatio||1);cv.width=V*dpr;cv.height=H*dpr;if(gl)gl.viewport(0,0,cv.width,cv.height);postSize(cv.width,cv.height);sig='';sig=''}
+ if(mob){FH=Math.min(V*.66/AR,H*.44);FW=FH*AR;ARC=FW*1.095;gu=FW/360;TOP=Math.max(98,(H-FH-200)/2+24);root.style.setProperty('--col',FW-8+'px')}useSet();caseLayout();if(caseI>=0)scaleTicks();dpr=Math.min(maxDpr,devicePixelRatio||1);cv.width=V*dpr;cv.height=H*dpr;if(gl)gl.viewport(0,0,cv.width,cv.height);postSize(cv.width,cv.height);sig='';sig=''}
 function ambient(){const c=document.querySelectorAll('#amb canvas');if(!imgs[cur])return;amb^=1;c[amb].getContext('2d').drawImage(imgs[cur],0,0,48,32);c[amb].className='on';c[amb^1].className=''}
 function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];document.querySelectorAll('#list li').forEach((l,k)=>{l.className=k==i?'a':'';l.firstChild.setAttribute('aria-current',k==i)});
  $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=p.desc;$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
@@ -142,16 +142,13 @@ function unroll(R,pr,cy){const need=Math.max(cy,H-cy)+14,b=STEPA+165.5*gu/R;for(
 {const P=$('#peek');for(const a of document.querySelectorAll('.th')){const at=e=>{const w=P.offsetWidth,h=P.offsetHeight;T(P,cl(e.clientX+18,8,V-w-8),e.clientY+22+h>H-8?e.clientY-h-18:e.clientY+22)};
  a.addEventListener('pointerenter',e=>{if(e.pointerType!='mouse')return;P.firstChild.src=a.dataset.pic;at(e);P.classList.add('on')});a.addEventListener('pointermove',at);a.addEventListener('pointerleave',()=>P.classList.remove('on'));a.addEventListener('click',()=>P.classList.remove('on'))}}
 /* контакти: пошта на всю ширину блока, клік копіює, підказка їде за курсором */
-function mailFit(){const m=$('#mail'),o=GAP,w=V-(mob?16:28);root.style.setProperty('--ft',(mob?TOP:H/2-FH/2)-o+'px');root.style.setProperty('--fh',FH+o*2+'px');root.style.setProperty('--fw',FW+o*2+'px');m.style.fontSize='100px';m.style.fontSize=Math.min(100*w*(mob?.88:.9)/m.offsetWidth,FH*.6)+'px'}
-{const b=$('#copy'),P=$('#pill'),say=t=>P.textContent=t;let tm=0;
- b.onclick=async()=>{const a='tarasenkod319@gmail.com';let ok=true;try{await navigator.clipboard.writeText(a)}catch{ok=false;getSelection().selectAllChildren($('#mail'))}const t=ok?'СКОПІЙОВАНО':'ВИДІЛЕНО, НАТИСНІТЬ CTRL/CMD + C';say(t);$('#said').textContent=t;if(!P.classList.contains('on')){const r=b.getBoundingClientRect();P.style.transform=`translate(${r.left+12}px,${r.bottom-34}px)`;P.classList.add('on')}clearTimeout(tm);tm=setTimeout(()=>{if(b.matches(':hover')&&!mob)say('КЛІКНІТЬ, ЩОБ СКОПІЮВАТИ');else P.classList.remove('on');$('#said').textContent=''},1800)};
- b.onpointerenter=e=>{if(e.pointerType=='mouse'){clearTimeout(tm);say('КЛІКНІТЬ, ЩОБ СКОПІЮВАТИ');P.classList.add('on')}};b.onpointermove=e=>{if(e.pointerType=='mouse')P.style.transform=`translate(${Math.min(e.clientX+14,V-P.offsetWidth-8)}px,${e.clientY+16}px)`};b.onpointerleave=e=>{if(e.pointerType=='mouse')P.classList.remove('on')}}
+{const say=t=>$('#said').textContent=t;for(const r of document.querySelectorAll('[data-copy]'))r.onclick=async e=>{e.preventDefault();const l=r.lastElementChild,a=r.dataset.copy;let ok=true;try{await navigator.clipboard.writeText(a)}catch{ok=false;getSelection().selectAllChildren(r.children[1])}l.textContent=ok?'Скопійовано':'Натисніть Ctrl/Cmd + C';say(l.textContent);clearTimeout(r._t);r._t=setTimeout(()=>{l.textContent='Скопіювати';say('')},1800)}}
 
 /* ===== КЕРУВАННЯ ===== */
 const go=i=>{const c=Math.round(F);let d=mod(i-c,N);if(d>N/2)d-=N;F=c+d;wh.done=true},turnBy=d=>{F=Math.round(F)+d;wh.done=true};   // найкоротшим шляхом по колу
 function route(){const h=location.hash.slice(1),i=PROJECTS.findIndex(p=>p.id==h);
  if(i>=0){if(mod(Math.round(F),N)!=i){I=F=i;Iv=0}setCur(i);if(caseI!=i||view!='case')fillCase(i)}
- view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;$('#pill').classList.remove('on');if(view=='case')$('#case').focus({preventScroll:true});if(view=='contacts')mailFit();drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
+ view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;$('#pill').classList.remove('on');if(view=='case')$('#case').focus({preventScroll:true});drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 $('#rib').onclick=e=>{const b=e.target.closest('button');if(b&&!moved)go(+b.dataset.i)};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
@@ -180,7 +177,7 @@ addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const p=mob?e.c
 const drop=()=>{if(drag&&moved){F=intent();wh.done=true}drag=null;setTimeout(()=>moved=false,0)};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);addEventListener('blur',drop);
 addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('hashchange',route);
-addEventListener('resize',()=>measure());document.fonts?.load('400 40px Onest').then(()=>mailFit(),()=>{});document.fonts?.ready.then(mailFit);caseEvents();
+addEventListener('resize',()=>measure());caseEvents();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view!='index')location.hash='works';if(view=='index'&&/^Arrow/.test(e.key)){e.preventDefault();turnBy(/Down|Right/.test(e.key)?1:-1)}});
 measure();setCur(I);route();
 /* колесо й лінії стартують, коли літера D закінчила; сторінка повідомляє їй, що картинки й шрифти вже тут */

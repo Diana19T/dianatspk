@@ -59,12 +59,8 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin:64px 0 0 calc(var(--b) - var(--px))}.three blockquote{color:var(--strong)}.three figcaption{margin-top:10px;color:var(--mid)}
 .sk{display:grid;grid-template-columns:minmax(150px,.52fr) 1fr;gap:14px 20px;max-width:980px}.sk dt{color:var(--strong)}
 .page .end{display:block;width:fit-content;margin:clamp(110px,13vw,210px) 0 max(110px,17vh) calc(var(--b) - var(--px));border-bottom:2px solid currentColor;line-height:1.15}.page .end:hover{color:var(--mid)}
-/* контакти: блок розкривається з рамки колеса до країв, лінії залишаються на своїх місцях (--ft, --fh рахує app.js) */
-#contacts{--e:var(--px);padding:0;overflow:hidden auto}[data-view=contacts] #pill{background:var(--bg);color:var(--strong)}
-#copy{position:absolute;left:var(--e);right:var(--e);top:var(--ft);height:var(--fh);display:grid;place-items:center;background:var(--strong);color:var(--bg);overflow:hidden;clip-path:inset(0 calc(50% - var(--fw)/2));transition:clip-path .75s cubic-bezier(.7,0,.2,1)}[data-view=contacts] #copy{clip-path:inset(0)}
-#copy:focus-visible{outline-color:var(--bg);outline-offset:-8px}#mail{display:block;font:400 60px/1 Onest,var(--sans);letter-spacing:-.04em;white-space:nowrap}
-.ct{list-style:none;margin:0;padding:0 var(--e) var(--py);position:absolute;left:0;right:0;top:calc(var(--ft) + var(--fh) + 20px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
-.page .ct h2{font:400 12px/1.4 var(--mono);text-transform:uppercase;color:var(--mid);margin-bottom:6px}.ct a{font-size:clamp(13px,1vw,17px);line-height:1.5;border-bottom:1px solid var(--line);overflow-wrap:anywhere;transition:border-color .2s}.ct a:hover{border-color:currentColor;color:var(--strong)}
+/* контакти: великий текст і таблиці, блок по центру екрана */
+#contacts .cw{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:110px 0 80px}#contacts .g{margin-top:clamp(64px,7vw,120px)}.ul{border-bottom:2px solid currentColor;transition:color .2s}.ul:hover{color:var(--mid)}
 /* розмиття країв, як на головній (шейдер у app.js: EDGE=.05, BLUR=24, розчинення .7): смуга 5% висоти, розмиття росте до краю, край розчиняється у фоні */
 .pb,.ec{--bz:2.9vh;position:fixed;left:0;right:0;top:0;height:5vh;pointer-events:none}.pb+.pb,.ec+.ec{top:auto;bottom:0;transform:scaleY(-1)}
 .pb{z-index:8;visibility:hidden;opacity:0;transition:opacity .3s}[data-view=about] .pb{visibility:visible;opacity:1;transition:opacity .5s .4s}.ec{z-index:1}#next{z-index:2}
@@ -99,7 +95,7 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 .intro .h{animation:h 1s cubic-bezier(.7,0,.2,1) both}@keyframes h{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 #rib{display:none}
 /* телефон, вертикально: колесо горизонтальне, лінії вертикальні, тексти в колонці між ними */
-@media(max-width:800px) and (orientation:portrait){#list{display:none}#mail{line-height:1.08;text-align:left}#mail span{display:block}
+@media(max-width:800px) and (orientation:portrait){#list{display:none}
  .ln.h{width:1px;height:calc(100% - 78px);top:78px}[data-view=case] .ln{opacity:0;transition:opacity .2s .3s}
  .intro .h{animation-name:v}@keyframes v{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
  .tag{font-size:12px}
@@ -118,5 +114,5 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
  .two,.three{display:grid;grid-template-columns:1fr;gap:18px;margin-left:0}.three{gap:26px;margin-top:44px}.fb{margin-top:96px}.fb .by{margin-left:0}
  .rows>*{grid-template-columns:1fr;padding:11px 8px}.rows>*>:first-child{color:var(--mid);font-size:14px}.rows a:hover>:first-child{color:inherit}.rows span:empty{display:none}
  .sk{grid-template-columns:1fr;gap:2px}.sk dd{margin-bottom:16px!important}.page .end{margin:96px 0 130px}
- .ct{grid-template-columns:max-content 1fr;gap:26px 24px;padding:0 var(--px) var(--py);top:calc(var(--ft) + var(--fh) + 28px)}.page .ct h2{font-size:12px}.ct a{font-size:15px;display:inline-block;padding:3px 0}#peek{display:none}}
+ #peek{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
