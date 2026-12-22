@@ -1,5 +1,5 @@
 /* Кольори й розміри з макета. --u: масштаб відносно 1440×824 */
-:root{--px:18px;--py:28px;color-scheme:light;--bg:#fff;--ink:#444242;--strong:#000;--mid:#737373;--line:#969696;--u:1;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:'Helvetica Neue',Helvetica,Arial,sans-serif}
+:root{--px:22px;--py:28px;color-scheme:light;--bg:#fff;--ink:#444242;--strong:#000;--mid:#737373;--line:#969696;--u:1;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:'Helvetica Neue',Helvetica,Arial,sans-serif}
 :root.dark{color-scheme:dark;--bg:#080808;--ink:#d8d8d4;--strong:#fff;--mid:#8f8f8b;--line:#5a5a58}
 *{box-sizing:border-box;min-width:0}
 html{scrollbar-width:none;background:var(--bg)}html::-webkit-scrollbar{display:none}
