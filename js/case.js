@@ -35,14 +35,14 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{y:0,ty:0,vy:0,x:0,tx:0,g:null,ay:-1,ax:-1,base:null});caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
- if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];loadShots(i,p)}
+ if(glOk){shotTex.forEach(t=>t&&!cachedTex.has(t)&&gl.deleteTexture(t));shotTex=slots.map(u=>shotCache[u]||null);loadShots(i,p)}
  scaleTicks()}
 /* текстури екранів: по одній за кадр, щоб не застигав перехід. Картинка розпаковується у фоні (Image.decode), без createImageBitmap: у Safari він може гальмувати головний потік.
    На телефоні все це починається лише після того, як сторінка відкрилась: під час переходу видно картинку-лінзу */
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
 async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
  const ok=m=>m&&(m.naturalWidth||m.width);
- if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
+ if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(shotTex[k])continue;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
  slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}})}
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
@@ -99,6 +99,18 @@ function makeStrip(){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource
  precision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform float al,has;void main(){o=(has>.5?vec4(texture(t,uv).rgb,1.):vec4(.75,.75,.75,1.)*.5)*al;}`));
  gl.bindAttribLocation(P,gl.getAttribLocation(main,'q'),'q');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(P));return}
  const u={};for(const n of ['v','c','rc','A','rho','al','has'])u[n]=gl.getUniformLocation(P,n);strip={P,u,main}}
+/* телефон: поки крутиться заставка, готуємо все, що інакше робилось би в момент відкриття проєкту:
+   перші екрани кожного проєкту (розпаковані й уже в WebGL), сама картинка для лінзи, і один пробний кадр сторінки проєкту з розмиттям */
+const shotCache={},cachedTex=new Set(),firstShots=p=>{const st=typeof CASES!='undefined'&&CASES[p.id];return st?st.flatMap(c=>c.img).slice(0,2).map(f=>`img/${f}.jpg`):drafts(p).flat().slice(0,2)};
+async function prewarm(){if(!mob||!glOk)return;warmStrip();const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1))),box=document.createElement('div');
+ box.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;z-index:1;pointer-events:none';document.body.appendChild(box);let any=null;
+ for(const p of PROJECTS)for(const [k,u] of firstShots(p).entries()){if(shotCache[u])continue;const m=await pic(u);if(!glOk)return;if(!m.naturalWidth)continue;
+  try{const t=toTex(m,k?'#fff':p.bg,SHOT_AR,W);shotCache[u]=t;cachedTex.add(t);any=any||t}catch{}
+  if(!k){const e=new Image();e.src=u;e.style.cssText=`width:${LAY.w}px;height:${LAY.h}px;display:block`;box.appendChild(e)}await frame()}
+ await frame();await frame();box.remove();
+ if(any&&strip){const {P,u,main}=strip;if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
+  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,0);gl.uniform1f(u.al,1);gl.uniform1f(u.has,1);gl.bindTexture(gl.TEXTURE_2D,any);gl.uniform4f(u.rc,V/2,H/2,LAY.w,LAY.h);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0);
+  gl.useProgram(main);if(post)edges(V/2,H/2,EDGE?V*EDGE*1.7:0,1);else gl.enable(gl.DEPTH_TEST);sig='';await frame()}}
 /* шейдер стрічки компілюємо й один раз малюємо наперед, поки йде заставка: інакше Safari робить це в момент відкриття проєкту і перехід завмирає */
 function warmStrip(){if(!glOk||strip)return;makeStrip();if(!strip)return;const {P,u,main}=strip;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,0);gl.uniform1f(u.al,0);gl.uniform1f(u.has,0);

@@ -76,7 +76,9 @@ function edges(cx,cy,zone,b,bl,fd=.7){const hz=mob&&bl==null;const {Q,u,P,w,h}=p
  gl.useProgram(P);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 cv.addEventListener('webglcontextlost',()=>toFlat());
 /* картинка вписується в картку цілком, решту заливає колір проєкту */
-function toTex(m,bg,ar,lim){const W=lim?lim:ar>1?Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)):1024,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=Math.round(W/ar);x.fillStyle=bg;x.fillRect(0,0,W,c.height);
+function toTex(m,bg,ar,lim){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.height;
+ if(mw&&Math.abs(mw/mh/ar-1)<.01&&mw<=1400){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.generateMipmap(gl.TEXTURE_2D);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}   // пропорції вже як у картки: без проміжного 2D-полотна (у Safari воно дуже повільне)
+ const W=lim?lim:ar>1?Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)):1024,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=Math.round(W/ar);x.fillStyle=bg;x.fillRect(0,0,W,c.height);
  const r=m.width/m.height,k=Math.abs(r/ar-1)<.03?Math.max(W/m.width,c.height/m.height):Math.min(W/m.width,c.height/m.height);x.drawImage(m,(W-m.width*k)/2,(c.height-m.height*k)/2,m.width*k,m.height*k);
  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}
 /* два набори карток: 3:2 для комп'ютера і 4:5 для телефону; кожен вантажиться тоді, коли потрібен */
@@ -191,5 +193,5 @@ measure();setCur(I);try{warmStrip()}catch(e){console.error(e)}route();
 /* колесо й лінії стартують, коли літера D закінчила; сторінка повідомляє їй, що картинки й шрифти вже тут */
 const begin=()=>{if(started)return;started=true;last=performance.now();document.body.classList.replace('wait','intro');setTimeout(()=>document.body.classList.remove('intro'),1200)};
 if(window.loaderDone||!$('#loader'))begin();else addEventListener('loader:done',begin,{once:true});
-Promise.all([...(mob?picsM:pics).map(m=>m.ready),document.fonts?.ready]).then(()=>dispatchEvent(new Event('site:ready')));
+Promise.all([...(mob?picsM:pics).map(m=>m.ready),document.fonts?.ready]).then(()=>Promise.race([prewarm(),new Promise(r=>setTimeout(r,7000))])).catch(e=>console.error(e)).then(()=>dispatchEvent(new Event('site:ready')));
 requestAnimationFrame(tick);
