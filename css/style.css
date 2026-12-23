@@ -99,7 +99,7 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
  .ln.h{width:1px;height:calc(100% - 78px);top:78px}[data-view=case] .ln{opacity:0;transition:opacity .2s .3s}
  .intro .h{animation-name:v}@keyframes v{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
  .tag{font-size:12px}
- #rib,#desc,.ln{display:none!important}#frame i,#frame:hover i{width:17px;height:17px}#rib button{position:absolute;left:0;top:0;padding:8px 10px;font:700 30px/1 var(--mono);letter-spacing:-.05em;white-space:nowrap;color:var(--mid);will-change:transform}#rib [aria-current=true]{color:var(--strong)}
+ #rib,.ln{display:none!important}#frame i,#frame:hover i{width:17px;height:17px}#rib button{position:absolute;left:0;top:0;padding:8px 10px;font:700 30px/1 var(--mono);letter-spacing:-.05em;white-space:nowrap;color:var(--mid);will-change:transform}#rib [aria-current=true]{color:var(--strong)}
  #desc{left:50%;right:auto;bottom:auto;width:var(--col);transform:translateX(-50%);text-align:center;font-size:15px;line-height:21px;text-wrap:balance}
 }
 @media(max-width:800px){nav{gap:14px}#role{top:calc(var(--py) + 18px)}#theme{position:absolute;right:0;top:17px;white-space:nowrap}
