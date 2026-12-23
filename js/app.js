@@ -94,7 +94,9 @@ const portrait=matchMedia('(max-width:800px) and (orientation:portrait)');
 function measure(){V=innerWidth;H=innerHeight;mob=portrait.matches;root.classList.toggle('hz',mob);u=mob?V/390:Math.min(H/824,V/1440*1.2);gu=u*(mob?1:GROW);AR=mob?.8:1.5;FW=497*gu;FH=331*gu;ARC=382*gu;
  if(mob){FH=Math.min(V*.66/AR,H*.44);FW=FH*AR;ARC=FW*1.095;gu=FW/360;TOP=((b=>b>0?b:64)($("#theme").getBoundingClientRect().bottom))+110+GAP;root.style.setProperty('--col',FW-8+'px')}useSet();caseLayout();if(caseI>=0)scaleTicks();dpr=Math.min(maxDpr,devicePixelRatio||1);cv.width=V*dpr;cv.height=H*dpr;if(gl)gl.viewport(0,0,cv.width,cv.height);postSize(cv.width,cv.height);sig='';sig=''}
 function ambient(){const c=document.querySelectorAll('#amb canvas');if(!imgs[cur])return;amb^=1;c[amb].getContext('2d').drawImage(imgs[cur],0,0,48,32);c[amb].className='on';c[amb^1].className=''}
-function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];document.querySelectorAll('#list li').forEach((l,k)=>{l.className=k==i?'a':'';l.firstChild.setAttribute('aria-current',k==i)});
+const pre={};   // перший екран проєкту в кадрі розпаковуємо заздалегідь, щоб натискання не чекало на картинку
+function preFirst(p){const st=typeof CASES!='undefined'&&CASES[p.id],f=st&&st[0]&&st[0].img[0];if(!f)return;const u=`img/${f}.jpg`;if(pre[u])return;const m=new Image();m.decoding='async';m.src=u;m.decode?.().catch(()=>{});pre[u]=m}
+function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];if(mob)preFirst(p);document.querySelectorAll('#list li').forEach((l,k)=>{l.className=k==i?'a':'';l.firstChild.setAttribute('aria-current',k==i)});
  $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=p.desc;$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
 const T=(e,x,y,w,h)=>{const s=e.style;s.transform=`translate(${x}px,${y}px)`;if(w!=null)s.width=w+'px';if(h!=null)s.height=h+'px'};
 let started=false,maxDpr=2,slow=0;let last=performance.now();

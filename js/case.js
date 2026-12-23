@@ -37,13 +37,12 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
  if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];loadShots(i,p)}
  scaleTicks()}
-/* текстури екранів: по одній за кадр, щоб не застигав перехід. Картинка розпаковується і зменшується поза головним потоком (createImageBitmap).
-   На телефоні дві перші (видимі) йдуть одразу, решта після того, як сторінка відкрилась */
+/* текстури екранів: по одній за кадр, щоб не застигав перехід. Картинка розпаковується у фоні (Image.decode), без createImageBitmap: у Safari він може гальмувати головний потік.
+   На телефоні все це починається лише після того, як сторінка відкрилась: під час переходу видно картинку-лінзу */
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
-async function shotBitmap(u,W){if(window.createImageBitmap)try{const r=await fetch(u);if(r.ok){const bl=await r.blob(),full=await createImageBitmap(bl),h=Math.round(W*full.height/full.width);if(full.width<=W){return full}full.close();return await createImageBitmap(bl,{resizeWidth:W,resizeHeight:h,resizeQuality:'high'})}}catch{}return pic(u)}
 async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
  const ok=m=>m&&(m.naturalWidth||m.width);
- if(mob){for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(k==2)while(caseI==i&&S.o<.99)await frame();const m=await shotBitmap(slots[k],W);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}m?.close?.();await frame()}return}
+ if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
  slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}})}
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
