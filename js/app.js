@@ -112,7 +112,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
  const g=[x,y,w,h,cs,csX,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
  if(g!=sig){sig=g;
   if(mob){T($('#l3'),x-out,0);T($('#l4'),x+w+out-1,0);T($('#frame'),x-out,y-out,w+out*2,h+out*2);
-   root.style.setProperty('--fb',y+h+out+'px');T($('#tagA'),x-out+8,y-out-20);T($('#tagB'),x+w+out-8-$('#tagB').offsetWidth,y+h+out+9);ribbon(y+h+out+58);$('#desc').style.top=y+h+out+36+'px'}
+   root.style.setProperty('--fb',y+h+out+'px');T($('#tagA'),x-out+8,y-out-20);T($('#tagB'),x+w+out-8-$('#tagB').offsetWidth,y+h+out+9);ribbon(y+h+out+58);$('#desc').style.top=y+h+out+56+'px'}
   else{T($('#l3'),0,y-out);T($('#l4'),0,y+h+out-1);T($('#frame'),x-out,y-out,w+out*2,h+out*2);$('#desc').style.top='';
    T($('#tagA'),x-out-31-$('#tagA').offsetWidth,y-out+7);T($('#tagB'),x+w+out+24,y+h+out-20)}
   const f=ease(cl(Math.abs(I-Math.round(I))*2.2,0,1));   // підписи й опис зникають посеред переходу
