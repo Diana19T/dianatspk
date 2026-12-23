@@ -13,7 +13,7 @@ button,a{font:inherit;color:inherit;text-decoration:none;letter-spacing:inherit}
 #wheel{z-index:2;width:100%;height:100%;pointer-events:none}
 #flat{inset:0;z-index:2;overflow:hidden;pointer-events:none;display:none}#flat.on{display:block}
 #flat .in{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}#flat img{position:absolute;display:block;object-fit:contain}
-#lens{z-index:2;overflow:hidden;pointer-events:none;visibility:hidden}#lens img{position:absolute;left:0;top:0;display:block;object-fit:contain}
+#lens{z-index:2;overflow:hidden;pointer-events:none;opacity:0}#lens img{position:absolute;left:0;top:0;display:block;object-fit:contain}
 /* лінії та рамка */
 .ln{background:var(--line);z-index:3;pointer-events:none}.h{height:1px;width:100%}
 #frame{z-index:4;display:block;border:1px solid #343434}.dark #frame{border-color:#cfcfcb}
