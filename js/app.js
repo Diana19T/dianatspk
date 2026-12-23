@@ -123,7 +123,10 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
 function ribbon(y){ribs.forEach((b,i)=>{const d=mod(i-I+N/2,N)-N/2,a=cl(1-Math.abs(d),0,1),k=mix(.46,1,ease(a)),s=b.style;s.transform=`translate(${V/2+d*V*.41}px,${y}px) translate(-50%,-50%) scale(${k})`;s.opacity=Math.abs(d)>1.7?0:mix(.85,1,a);s.visibility=Math.abs(d)>1.7?'hidden':'';b.setAttribute('aria-current',i==cur)})}
 function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('dark')?1:0;
  /* відкрита робота: рівне зображення в рамці, що росте */
- const Z=$('#lens');Z.style.visibility=op&&S.o<1?'visible':'';if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR)}
+ const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.visibility=op&&(S.o<1||hold)?'visible':'';
+ if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
+  /* телефон: обкладинка 4:5 плавно перетікає в перший екран проєкту, тож наприкінці переходу WebGL підхоплює ту саму картинку без стрибка */
+  if(mob&&caseI==cur&&slots[0]){if(zb.dataset.u!=slots[0]){zb.dataset.u=slots[0];zb.src=slots[0]}T(zb,0,0,w,h);zb.style.opacity=ease(cl((S.o-.25)/.6,0,1))}else zb.style.opacity=0}
  /* барабан: крок дуги 382 px у масштабі макета, тож сусідні картки стоять там, де в Wireframe - 5 */
  const tex=mob?texM:texD,solo=mob&&view!='index',Rr=ARC/STEPA,pr=1600*gu,zo=turn*200*gu+(1-S.k)*900*gu+ease(S.p)*700*gu,ry=(1-S.k)*.7,al=(1-cl(S.o*3,0,1))*(1-cl(S.p*1.7,0,1))*cl(S.k*1.6,0,1),hide=al<=0;
  const col=glOk&&(!mob||view=='case')&&S.o>.4&&al<=0;cv.style.visibility=hide&&!col?'hidden':'';$('#flat').style.visibility=hide?'hidden':'';if(col)mob?drawRow(dk):drawStrip(dk);if(hide)return;

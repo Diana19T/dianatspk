@@ -27,7 +27,7 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  if(story)story.forEach((c,k)=>{if(c.s){names.push(c.s);starts.push(slots.length)}steps.push({at:slots.length,html:`<h2>${c.t}</h2>${c.x}`});c.img.forEach(f=>add(`img/${f}.jpg`,k))});
  else{steps=[{at:0,html:`<p>${p.desc}</p><p class="hint">Тут буде повний опис проєкту: проблема, дослідження, рішення, результат.</p><dl><dt>ПРОЄКТ</dt><dd>${p.name}</dd>${(p.meta||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>РОЛЬ</dt><dd class="hint">ЩО РОБИЛА ТИ</dd></dl>`}];drafts(p).forEach((a,k)=>{names.push(SECTIONS[k][0]);starts.push(slots.length);a.forEach(u=>add(u,0))})}
  if(p.site&&steps[0])steps[0].html+=`<p class="site"><a href="${p.site}" target="_blank" rel="noopener">Відкрити сайт</a></p>`;
- const fig=k=>`<figure><img alt="${p.name}, екран ${k+1}" src="${slots[k]}"></figure>`,art=k=>`<article class="txt" data-s="${k}">${steps[k].html}</article>`;
+ const fig=k=>`<figure><img alt="${p.name}, екран ${k+1}" src="${slots[k]}"${k?' loading="lazy" decoding="async"':''}></figure>`,art=k=>`<article class="txt" data-s="${k}">${steps[k].html}</article>`;
  root.style.setProperty('--ac',p.accent||'#4885dd');
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><b>${String(k+1).padStart(2,'0')}</b><span>${t}</span></button>`).join('')}</div>
  <div class="wrap"><h1 class="sr">${p.name}</h1>${mob?`<div class="sw"><div class="sl">${slots.map((_,k)=>fig(k)).join('')}</div></div><div class="tx">${steps.map((_,j)=>art(j)).join('')}</div>`:story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
@@ -35,8 +35,16 @@ function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!
  txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{y:0,ty:0,vy:0,x:0,tx:0,g:null,ay:-1,ax:-1,base:null});caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
- if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1))));sig=''}catch{root.classList.remove('gl')}})}
+ if(glOk){shotTex.forEach(t=>t&&gl.deleteTexture(t));shotTex=[];loadShots(i,p)}
  scaleTicks()}
+/* текстури екранів: по одній за кадр, щоб не застигав перехід. Картинка розпаковується і зменшується поза головним потоком (createImageBitmap).
+   На телефоні дві перші (видимі) йдуть одразу, решта після того, як сторінка відкрилась */
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+async function shotBitmap(u,W){if(window.createImageBitmap)try{const r=await fetch(u);if(r.ok){const bl=await r.blob(),full=await createImageBitmap(bl),h=Math.round(W*full.height/full.width);if(full.width<=W){return full}full.close();return await createImageBitmap(bl,{resizeWidth:W,resizeHeight:h,resizeQuality:'high'})}}catch{}return pic(u)}
+async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
+ const ok=m=>m&&(m.naturalWidth||m.width);
+ if(mob){for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(k==2)while(caseI==i&&S.o<.99)await frame();const m=await shotBitmap(slots[k],W);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}m?.close?.();await frame()}return}
+ slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}})}
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
    швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
