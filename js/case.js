@@ -99,6 +99,10 @@ function makeStrip(){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource
  precision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform float al,has;void main(){o=(has>.5?vec4(texture(t,uv).rgb,1.):vec4(.75,.75,.75,1.)*.5)*al;}`));
  gl.bindAttribLocation(P,gl.getAttribLocation(main,'q'),'q');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(P));return}
  const u={};for(const n of ['v','c','rc','A','rho','al','has'])u[n]=gl.getUniformLocation(P,n);strip={P,u,main}}
+/* шейдер стрічки компілюємо й один раз малюємо наперед, поки йде заставка: інакше Safari робить це в момент відкриття проєкту і перехід завмирає */
+function warmStrip(){if(!glOk||strip)return;makeStrip();if(!strip)return;const {P,u,main}=strip;
+ if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,0);gl.uniform1f(u.al,0);gl.uniform1f(u.has,0);
+ gl.uniform4f(u.rc,-9999,-9999,1,1);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0);gl.useProgram(main);gl.enable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);sig=''}
 /* телефон: та сама стрічка, але вбік; краї розмиває той самий шейдер, що й на головній */
 function drawRow(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);

@@ -99,8 +99,10 @@ function preFirst(p){const st=typeof CASES!='undefined'&&CASES[p.id],f=st&&st[0]
 function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];if(mob)preFirst(p);document.querySelectorAll('#list li').forEach((l,k)=>{l.className=k==i?'a':'';l.firstChild.setAttribute('aria-current',k==i)});
  $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=p.desc;$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
 const T=(e,x,y,w,h)=>{const s=e.style;s.transform=`translate(${x}px,${y}px)`;if(w!=null)s.width=w+'px';if(h!=null)s.height=h+'px'};
+/* діагностика: dianatspk.vercel.app/?perf показує внизу екрана кадри, що тривали довше 60 мс */
+const PERF=/[?&]perf/.test(location.search);let perfEl=null;function perfLog(t){if(!perfEl){perfEl=document.createElement('pre');perfEl.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px;font:11px/1.3 monospace;background:#000c;color:#0f0;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(perfEl)}perfEl.textContent=(t+'\n'+perfEl.textContent).slice(0,600)}
 let started=false,maxDpr=2,slow=0;let last=performance.now();
-function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
+function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF&&raw>60)perfLog(Math.round(raw)+'ms '+view+' o='+S.o.toFixed(2));
  if(started&&raw<400&&(Iv||S.k<1)){slow=raw>26?slow+1:Math.max(0,slow-2);if(slow>18&&maxDpr>1){maxDpr=maxDpr>1.5?1.5:1;slow=0;measure()}}   // якщо комп'ютер не встигає, малюємо з меншою чіткістю
  const kk=k=>calm?1:1-Math.pow(1-k,dt*60);         // ті самі коефіцієнти, однакова швидкість на 60 і 120 Гц
  if(view=='index'){settle(now);
@@ -184,7 +186,7 @@ addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('hashchange',route);
 addEventListener('resize',()=>measure());caseEvents();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view!='index')location.hash='works';if(view=='index'&&/^Arrow/.test(e.key)){e.preventDefault();turnBy(/Down|Right/.test(e.key)?1:-1)}});
-measure();setCur(I);route();
+measure();setCur(I);try{warmStrip()}catch(e){console.error(e)}route();
 /* колесо й лінії стартують, коли літера D закінчила; сторінка повідомляє їй, що картинки й шрифти вже тут */
 const begin=()=>{if(started)return;started=true;last=performance.now();document.body.classList.replace('wait','intro');setTimeout(()=>document.body.classList.remove('intro'),1200)};
 if(window.loaderDone||!$('#loader'))begin();else addEventListener('loader:done',begin,{once:true});
