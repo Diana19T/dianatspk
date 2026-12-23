@@ -76,7 +76,7 @@ function edges(cx,cy,zone,b,bl,fd=.7){const hz=mob&&bl==null;const {Q,u,P,w,h}=p
  gl.useProgram(P);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 cv.addEventListener('webglcontextlost',()=>toFlat());
 /* картинка вписується в картку цілком, решту заливає колір проєкту */
-function toTex(m,bg,ar,lim){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.height;
+function toTex(m,bg,ar,lim){ev('tex');const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.height;
  if(mw&&Math.abs(mw/mh/ar-1)<.01&&mw<=1400){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.generateMipmap(gl.TEXTURE_2D);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}   // пропорції вже як у картки: без проміжного 2D-полотна (у Safari воно дуже повільне)
  const W=lim?lim:ar>1?Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)):1024,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=Math.round(W/ar);x.fillStyle=bg;x.fillRect(0,0,W,c.height);
  const r=m.width/m.height,k=Math.abs(r/ar-1)<.03?Math.max(W/m.width,c.height/m.height):Math.min(W/m.width,c.height/m.height);x.drawImage(m,(W-m.width*k)/2,(c.height-m.height*k)/2,m.width*k,m.height*k);
@@ -102,9 +102,9 @@ function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];if(mob)preFirst(p)
  $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=p.desc;$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
 const T=(e,x,y,w,h)=>{const s=e.style;s.transform=`translate(${x}px,${y}px)`;if(w!=null)s.width=w+'px';if(h!=null)s.height=h+'px'};
 /* діагностика: dianatspk.vercel.app/?perf показує внизу екрана кадри, що тривали довше 60 мс */
-const PERF=/[?&]perf/.test(location.search);let perfEl=null;function perfLog(t){if(!perfEl){perfEl=document.createElement('pre');perfEl.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px;font:11px/1.3 monospace;background:#000c;color:#0f0;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(perfEl)}perfEl.textContent=(t+'\n'+perfEl.textContent).slice(0,600)}
-let cvClear=false;let started=false,maxDpr=2,slow=0;let last=performance.now();
-function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF&&raw>60)perfLog(Math.round(raw)+'ms '+view+' o='+S.o.toFixed(2));
+const PERF=/[?&]perf/.test(location.search),evs=[],ev=n=>{if(PERF)evs.push(n)};let jsT=0;let perfEl=null;function perfLog(t){if(!perfEl){perfEl=document.createElement('pre');perfEl.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px;font:11px/1.3 monospace;background:#000c;color:#0f0;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(perfEl)}perfEl.textContent=(t+'\n'+perfEl.textContent).slice(0,600)}
+let cvClear=false,wasCol=false,zbOn=false;let started=false,maxDpr=2,slow=0;let last=performance.now();
+function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF&&raw>60)perfLog(Math.round(raw)+'ms (js '+Math.round(jsT)+') '+view+' o='+S.o.toFixed(2)+(evs.length?' after: '+evs.join(','):''));evs.length=0;const tj=performance.now();
  if(started&&raw<400&&(Iv||S.k<1)){slow=raw>26?slow+1:Math.max(0,slow-2);if(slow>18&&maxDpr>1){maxDpr=maxDpr>1.5?1.5:1;slow=0;measure()}}   // якщо комп'ютер не встигає, малюємо з меншою чіткістю
  const kk=k=>calm?1:1-Math.pow(1-k,dt*60);         // ті самі коефіцієнти, однакова швидкість на 60 і 120 Гц
  if(view=='index'){settle(now);
@@ -124,7 +124,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
   const f=ease(cl(Math.abs(I-Math.round(I))*2.2,0,1));   // підписи й опис зникають посеред переходу
   for(const q of ['#tagA','#tagB','#desc'])$(q).style.opacity=view=='index'?(1-f).toFixed(3):'';
   paint(x,y,w,h,cx,cy,fw,fh,ap)}
- requestAnimationFrame(tick)}
+ jsT=performance.now()-tj;requestAnimationFrame(tick)}
 /* стрічка назв: активна посередині, сусідні визирають з боків */
 function ribbon(y){ribs.forEach((b,i)=>{const d=mod(i-I+N/2,N)-N/2,a=cl(1-Math.abs(d),0,1),k=mix(.46,1,ease(a)),s=b.style;s.transform=`translate(${V/2+d*V*.41}px,${y}px) translate(-50%,-50%) scale(${k})`;s.opacity=Math.abs(d)>1.7?0:mix(.85,1,a);s.visibility=Math.abs(d)>1.7?'hidden':'';b.setAttribute('aria-current',i==cur)})}
 function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('dark')?1:0;
@@ -132,11 +132,11 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
  const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(S.o<1||hold)?1:0;
  if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
   /* телефон: обкладинка 4:5 плавно перетікає в перший екран проєкту, тож наприкінці переходу WebGL підхоплює ту саму картинку без стрибка */
-  if(mob&&caseI==cur&&slots[0]){if(zb.dataset.u!=slots[0]){zb.dataset.u=slots[0];zb.src=slots[0]}T(zb,0,0,w,h);zb.style.opacity=ease(cl((S.o-.25)/.6,0,1))}else zb.style.opacity=0}
+  if(mob&&caseI==cur&&slots[0]){if(zb.dataset.u!=slots[0]){zb.dataset.u=slots[0];zb.src=slots[0]}T(zb,0,0,w,h);const zo=ease(cl((S.o-.25)/.6,0,1));if(zo>0&&!zbOn)ev('zb');zbOn=zo>0;zb.style.opacity=zo}else{zb.style.opacity=0;zbOn=false}}
  /* барабан: крок дуги 382 px у масштабі макета, тож сусідні картки стоять там, де в Wireframe - 5 */
  const tex=mob?texM:texD,solo=mob&&view!='index',Rr=ARC/STEPA,pr=1600*gu,zo=turn*200*gu+(1-S.k)*900*gu+ease(S.p)*700*gu,ry=(1-S.k)*.7,al=(1-cl(S.o*3,0,1))*(1-cl(S.p*1.7,0,1))*cl(S.k*1.6,0,1),hide=al<=0;
- const col=glOk&&(!mob||view=='case')&&S.o>.4&&al<=0;if(glOk&&hide&&!col){if(!cvClear){cvClear=true;if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}}else cvClear=false;   // полотно не ховаємо (Safari тоді перестворює шар і завмирає), а просто очищаємо
- $('#flat').style.visibility=hide?'hidden':'';if(col)mob?drawRow(dk):drawStrip(dk);if(hide)return;
+ const col=glOk&&(!mob||view=='case')&&S.o>.4&&al<=0;if(glOk&&hide&&!col){if(!cvClear){cvClear=true;ev('clear');if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}}else cvClear=false;   // полотно не ховаємо (Safari тоді перестворює шар і завмирає), а просто очищаємо
+ $('#flat').style.visibility=hide?'hidden':'';if(col){if(!wasCol)ev('strip');mob?drawRow(dk):drawStrip(dk)}wasCol=col;if(hide)return;
  if(glOk){if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(U.v,V,H);gl.uniform2f(U.c,cx,cy);gl.uniform2f(U.sz,fw,fh);gl.uniform1f(U.R,Rr);gl.uniform1f(U.ry,ry);gl.uniform1f(U.zo,zo);gl.uniform1f(U.pr,pr);gl.uniform1f(U.un,(mob?.2:unroll(Rr,pr,cy))*S.k);gl.uniform4f(U.f,x,y,x+w,y+h);gl.uniform1f(U.dp,dpr);gl.uniform1f(U.dk,dk);gl.uniform1f(U.hz,mob?1:0);gl.uniform1f(U.hzf,mob?1:0);gl.uniform1f(U.al,al);gl.uniform1f(U.vel,cl(Iv*.35,-1,1));const b=dk?.04:1;gl.uniform3f(U.bg,b,b,b)}
  else $('#flat').style.cssText=`visibility:${hide?'hidden':'visible'};perspective:${pr}px;perspective-origin:${cx}px ${cy}px;opacity:${al}`,$('#flat .in').style.transform=`translate3d(${cx}px,${cy}px,${-Rr-zo}px) ${mob?'rotateX':'rotateY'}(${ry}rad)`;
  for(let j=0;j<M;j++){let a=mod((j-I)*STEPA+Math.PI,Math.PI*2)-Math.PI;const near=1-cl(Math.abs(a)/STEPA,0,1),skip=solo&&near<.5;
@@ -158,7 +158,7 @@ function unroll(R,pr,cy){const need=Math.max(cy,H-cy)+14,b=STEPA+165.5*gu/R;for(
 const go=i=>{const c=Math.round(F);let d=mod(i-c,N);if(d>N/2)d-=N;F=c+d;wh.done=true},turnBy=d=>{F=Math.round(F)+d;wh.done=true};   // найкоротшим шляхом по колу
 function route(){const h=location.hash.slice(1),i=PROJECTS.findIndex(p=>p.id==h);
  if(i>=0){if(mod(Math.round(F),N)!=i){I=F=i;Iv=0}setCur(i);if(caseI!=i||view!='case')fillCase(i)}
- view=i>=0?'case':h=='about'||h=='contacts'?h:'index';document.body.dataset.view=view;$('#pill').classList.remove('on');if(view=='case')$('#case').focus({preventScroll:true});drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
+ view=i>=0?'case':h=='about'||h=='contacts'?h:'index';ev('route');document.body.dataset.view=view;$('#pill').classList.remove('on');if(view=='case')$('#case').focus({preventScroll:true});drag=null;wh.done=true;F=Math.round(F);sig='';if(view=='about'||view=='contacts'){const e=$('#'+view);e.scrollTop=0;e.focus({preventScroll:true})}
  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 $('#rib').onclick=e=>{const b=e.target.closest('button');if(b&&!moved)go(+b.dataset.i)};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};

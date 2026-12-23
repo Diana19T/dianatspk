@@ -17,12 +17,12 @@ function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){
  const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]])s.setProperty(n,v+'px');
  total=LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
-function caseMeasure(){if(!figs.length)return;if(mob){MS.base=null;tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
+function caseMeasure(){ev('measure');if(!figs.length)return;if(mob){MS.base=null;tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const a=52,b=64;txts.forEach(e=>{const h=e.offsetHeight,y=Math.max(a,Math.min(H*.34,H-h-b));e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
 const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.top+i*(LAY.h+LAY.g);
 /* куди летить картка з головної */
 function caseRect(){if(mob&&figs[0]){const r=mobRects()[0];return{x:r.left,w:r.width,h:r.height,y:Math.max(-r.height-40,r.top)}}return{x:LAY.x,w:LAY.w,h:LAY.h,y:Math.max(-LAY.h-40,slotY(0)-cs)}}
 
-function fillCase(i){const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!='undefined'&&CASES[p.id],box=$('#case');caseI=i;slots=[];starts=[];steps=[];stepOf=[];
+function fillCase(i){ev('fill');const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!='undefined'&&CASES[p.id],box=$('#case');caseI=i;slots=[];starts=[];steps=[];stepOf=[];
  const names=[],add=(u,k)=>{slots.push(u);stepOf.push(k)};
  if(story)story.forEach((c,k)=>{if(c.s){names.push(c.s);starts.push(slots.length)}steps.push({at:slots.length,html:`<h2>${c.t}</h2>${c.x}`});c.img.forEach(f=>add(`img/${f}.jpg`,k))});
  else{steps=[{at:0,html:`<p>${p.desc}</p><p class="hint">Тут буде повний опис проєкту: проблема, дослідження, рішення, результат.</p><dl><dt>ПРОЄКТ</dt><dd>${p.name}</dd>${(p.meta||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>РОЛЬ</dt><dd class="hint">ЩО РОБИЛА ТИ</dd></dl>`}];drafts(p).forEach((a,k)=>{names.push(SECTIONS[k][0]);starts.push(slots.length);a.forEach(u=>add(u,0))})}
@@ -50,7 +50,7 @@ async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w
 const MS={y:0,ty:0,vy:0,x:0,tx:0,g:null,moved:false,t:0,ay:-1,ax:-1,base:null};
 const stepW=()=>(figs[0]?figs[0].offsetWidth:LAY.w)+LAY.g,maxSX=()=>Math.max(0,slots.length*stepW()-LAY.g+LAY.x*2-V);
 function mobMax(){const n=$('#next');return n?Math.max(0,n.offsetTop+n.offsetHeight+80-H):0}
-function mobTick(){const box=$('#case'),sl=box.querySelector('.sl'),now=performance.now(),dt=Math.min(.05,(now-(MS.t||now))/1000);MS.t=now;if(!sl)return;
+function mobTick(){if(MS.t==0)ev('mob');const box=$('#case'),sl=box.querySelector('.sl'),now=performance.now(),dt=Math.min(.05,(now-(MS.t||now))/1000);MS.t=now;if(!sl)return;
  const maxY=mobMax(),maxX=maxSX(),f=k=>calm?1:1-Math.pow(1-k,dt*60);
  if(!MS.g&&MS.vy){MS.ty+=MS.vy*dt;MS.vy*=Math.exp(-dt*2);if(Math.abs(MS.vy)<6)MS.vy=0}
  if(MS.ty<0||MS.ty>maxY){MS.ty=cl(MS.ty,0,maxY);MS.vy=0}
