@@ -16,7 +16,7 @@ const M=Math.max(2,Math.ceil(9/N))*N,STEPA=Math.PI*2/M,imgs=[],texD=[],texM=[],m
 $('#flat .in').innerHTML=Array.from({length:M},()=>'<img alt="">').join('');
 const flats=[...$('#flat .in').children],cv=$('#wheel');let gl=null,glOk=false,U={},dpr=1;
 try{gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true})}catch{}
-function toFlat(){glOk=false;root.classList.add('nogl');root.classList.remove('gl');cv.style.display='none';$('#flat').classList.add('on');sig=''}      // запасний режим без WebGL: ті самі картки, але рівні
+function toFlat(){document.querySelectorAll('#case img[data-src]').forEach(m=>{m.src=m.dataset.src;m.removeAttribute('data-src')});glOk=false;root.classList.add('nogl');root.classList.remove('gl');cv.style.display='none';$('#flat').classList.add('on');sig=''}      // запасний режим без WebGL: ті самі картки, але рівні
 if(gl){const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},P=gl.createProgram();
  gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
  in vec2 q;out vec2 uv;out float dz;uniform vec2 v,c,sz;uniform float a,R,fl,ry,zo,pr,un,hz;
