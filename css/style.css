@@ -154,3 +154,12 @@ html.hz #case .tx .txt.on{margin-bottom:0}html.hz #case .wrap{padding-bottom:0}h
 html.hz #case .txt{line-height:21px}html.hz #case .txt h3{line-height:21px}html.hz #case .txt li:before{line-height:21px}
 html.hz #case .txt dl{line-height:18px;grid-template-columns:82px 1fr}
 html:not(.hz) #case #next.ov{bottom:var(--cm);padding:12px 0 calc(var(--cp) - 6px);width:var(--tw);background:var(--bg)}
+/* комп'ютер: замість «Далі» й шкали — список розділів тим самим шрифтом */
+html:not(.hz) #scale,html:not(.hz) #case #next{display:none}
+.secs{display:none}
+html:not(.hz) #case .secs{display:flex;flex-wrap:wrap;top:auto;height:auto;align-content:flex-start;gap:4px 18px;position:fixed;left:var(--tx);bottom:calc(var(--cm) + var(--cp) - 6px);width:var(--tw);z-index:2;font:11px/20px var(--mono)}
+.secs button{display:flex;gap:8px;color:var(--mid);transition:color .3s}
+.secs button b{font-weight:400}
+.secs button:hover,.secs button[aria-current=true]{color:var(--ink)}
+.secs button[aria-current=true] b{color:var(--ac)}
+html:not(.hz) #case .secs.ov{bottom:var(--cm);padding:12px 0 calc(var(--cp) - 6px);background:var(--bg)}
