@@ -70,7 +70,17 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 [data-view=about] .ln,[data-view=contacts] .ln,[data-view=about] #frame,[data-view=contacts] #frame{opacity:0;pointer-events:none;transition:opacity .25s}
 /* сторінка проєкту */
 #case{inset:0;overflow:auto;scrollbar-width:none;outline:none}
-#case .wrap{padding:var(--ct) 0;display:flex;flex-direction:column;gap:var(--cg)}#case figure{margin:0 0 0 var(--cx);width:var(--cw);height:var(--ch);flex:none}#case figure img{display:block;width:100%;height:100%;object-fit:contain}.gl:not(.hz) #case figure img,.gl.hz #case .sl img{opacity:0}
+#case .wrap{padding:var(--ct) 0;display:flex;flex-direction:column;gap:var(--cg)}
+/* перший екран кейсу */
+#case .wrap{position:relative;padding-top:calc(var(--hero,0px) + var(--ct))}
+#case .hero{position:absolute;left:0;right:0;top:0;height:var(--hero)}
+#case .hero h1{position:absolute;left:var(--cx);top:calc(var(--hy) + 2px);margin:0;font:700 clamp(40px,4.2vw,72px)/.92 var(--sans);letter-spacing:-.02em;text-transform:uppercase;color:var(--strong)}
+#case .hm{position:absolute;left:var(--cx);bottom:var(--hy);margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:40px;row-gap:6px;max-width:calc(var(--hx) - var(--cx) - 48px);font:11px/1.35 var(--mono);text-transform:uppercase}
+#case .hm dt{color:var(--mid)}#case .hm dt::before{content:'['}#case .hm dt::after{content:']'}
+#case .hm dd{margin:0;color:var(--ink)}#case .hm a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#case .hc{position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);overflow:hidden}
+#case .hc img{display:block;width:100%;height:100%;object-fit:cover}
+#case .txt dl.inhero{display:none}#case figure{margin:0 0 0 var(--cx);width:var(--cw);height:var(--ch);flex:none}#case figure img{display:block;width:100%;height:100%;object-fit:contain}.gl:not(.hz) #case figure img,.gl.hz #case .sl img{opacity:0}
 .txt{position:fixed;left:var(--tx);top:34%;width:var(--tw);font:13px/18px var(--sans);color:var(--ink);opacity:0;pointer-events:none;translate:0 var(--sh,0px);transform:translateY(16px);transition:opacity .35s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
 .txt.on{opacity:1;pointer-events:auto;transform:none;transition:opacity .55s .15s cubic-bezier(.4,0,.2,1),transform .7s .1s cubic-bezier(.2,.8,.2,1)}
 .txt h2{font:500 19px/24px var(--sans);letter-spacing:-.015em;color:var(--strong);margin:0 0 16px;text-wrap:balance}.txt h3{font:500 13px/18px var(--sans);color:var(--strong);margin:18px 0 5px}
