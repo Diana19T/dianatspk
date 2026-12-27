@@ -49,13 +49,16 @@ async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w
    швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
 const MS={y:0,ty:0,vy:0,x:0,tx:0,g:null,moved:false,t:0,ay:-1,ax:-1,base:null};
 const stepW=()=>(figs[0]?figs[0].offsetWidth:LAY.w)+LAY.g,maxSX=()=>Math.max(0,slots.length*stepW()-LAY.g+LAY.x*2-V);
+/* опір за краєм, як в iOS: чим далі тягнеш, тим важче */
+const band=(x,m,k=.55)=>x<0?-(1-1/(-x*k/H+1))*H:x>m?m+(1-1/((x-m)*k/H+1))*H:x;
 function mobMax(){const n=$('#next');return n?Math.max(0,n.offsetTop+n.offsetHeight+80-H):0}
 function mobTick(){if(MS.t==0)ev('mob');const box=$('#case'),sl=box.querySelector('.sl'),now=performance.now(),dt=Math.min(.05,(now-(MS.t||now))/1000);MS.t=now;if(!sl)return;
  const maxY=mobMax(),maxX=maxSX(),f=k=>calm?1:1-Math.pow(1-k,dt*60);
- if(!MS.g&&MS.vy){MS.ty+=MS.vy*dt;MS.vy*=Math.exp(-dt*2);if(Math.abs(MS.vy)<6)MS.vy=0}
- if(MS.ty<0||MS.ty>maxY){MS.ty=cl(MS.ty,0,maxY);MS.vy=0}
- MS.y+=(MS.ty-MS.y)*f(MS.g?.55:.3);if(Math.abs(MS.ty-MS.y)<.05)MS.y=MS.ty;
- if(!MS.g){MS.x+=(MS.tx-MS.x)*f(.16);if(Math.abs(MS.tx-MS.x)<.3)MS.x=MS.tx}MS.x=cl(MS.x,-40,maxX+40);
+ /* вертикаль: під пальцем 1:1; після відпускання інерція; за краєм пружина тягне назад (як «гумовий» край в iOS) */
+ if(MS.g&&MS.g.ax=='y')MS.y=MS.ty;else if(!MS.g&&!calm){const n=4,h=dt/n;for(let j=0;j<n;j++){const b=MS.y<0?0:MS.y>maxY?maxY:null;
+   if(b==null){MS.y+=MS.vy*h;MS.vy*=Math.exp(-h*2)}else{MS.vy+=(-170*(MS.y-b)-26*MS.vy)*h;MS.y+=MS.vy*h;if(Math.abs(MS.y-b)<.4&&Math.abs(MS.vy)<8){MS.y=b;MS.vy=0}}}
+  if(Math.abs(MS.vy)<4&&MS.y>=0&&MS.y<=maxY)MS.vy=0;MS.ty=MS.y}else if(calm){MS.y=cl(MS.ty,0,maxY)}
+ if(!MS.g){MS.x+=(MS.tx-MS.x)*f(.16);if(Math.abs(MS.tx-MS.x)<.3)MS.x=MS.tx}MS.x=cl(MS.x,-90,maxX+90);
  if(MS.y!=MS.ay){MS.ay=MS.y;const t=`translate3d(0,${-MS.y}px,0)`;box.querySelector('.wrap').style.transform=t;$('#next').style.transform=t}
  if(MS.x!=MS.ax){MS.ax=MS.x;sl.style.transform=`translate3d(${-MS.x}px,0,0)`;slidePick()}}
 /* де зараз картинки на екрані: рахуємо, а не міряємо, щоб не смикати макет щокадру */
@@ -63,17 +66,17 @@ function mobRects(){if(!figs[0])return[];if(!MS.base){const r=figs[0].getBoundin
 function slidePick(){const box=$('#case'),i=cl(Math.round(MS.x/stepW()),0,slots.length-1),a=stepOf[i]??0;
  if(a!=actStep){actStep=a;txts.forEach((e,k)=>e.classList.toggle('on',k==a))}let c=0;starts.forEach((t,k)=>{if(t<=i)c=k});if(c!=actSec){actSec=c;const n=box.querySelectorAll('#scale button')[c];if(n)$('#chip').innerHTML=n.innerHTML}}
 function mobTouch(box){const vel=g=>{const q=g.q,l=q[q.length-1];let k=q.length-1;while(k>0&&l.t-q[k-1].t<=100)k--;const o=q[k],d=l.t-o.t;return d<12?0:(l.p-o.p)/d*1000};
- box.addEventListener('pointerdown',e=>{if(!mob||view!='case'||!e.isPrimary)return;MS.vy=0;MS.ty=MS.y;MS.moved=false;MS.g={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ax:null,sl:!!e.target.closest('.sl'),i0:Math.round(MS.x/stepW()),q:[]}});
+ box.addEventListener('pointerdown',e=>{if(!mob||view!='case'||!e.isPrimary)return;MS.vy=0;MS.ty=MS.y;MS.moved=false;MS.g={raw:MS.y,rx:MS.x,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ax:null,sl:!!e.target.closest('.sl'),i0:Math.round(MS.x/stepW()),q:[]}});
  box.addEventListener('pointermove',e=>{const g=MS.g;if(!g||!e.isPrimary)return;
   if(!g.ax){if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6)return;g.ax=g.sl&&Math.abs(e.clientX-g.x0)>Math.abs(e.clientY-g.y0)?'x':'y';MS.moved=true;g.x=e.clientX;g.y=e.clientY}
   const cs=e.getCoalescedEvents?.();for(const c of cs&&cs.length?cs:[e]){const dx=c.clientX-g.x,dy=c.clientY-g.y;g.x=c.clientX;g.y=c.clientY;
-   if(g.ax=='y'){const m=mobMax(),r=MS.ty<0||MS.ty>m?.35:1;MS.ty-=dy*r;g.q.push({p:MS.ty,t:c.timeStamp||e.timeStamp})}else{MS.x-=dx;MS.tx=MS.x;g.q.push({p:MS.x,t:c.timeStamp||e.timeStamp})}}
+   if(g.ax=='y'){const m=mobMax();g.raw-=dy;MS.ty=band(g.raw,m);g.q.push({p:g.raw,t:c.timeStamp||e.timeStamp})}else{const m=maxSX();g.rx-=dx;MS.x=band(g.rx,m,.35);MS.tx=MS.x;g.q.push({p:g.rx,t:c.timeStamp||e.timeStamp})}}
   if(g.q.length>40)g.q.splice(0,g.q.length-40)});
  const up=e=>{const g=MS.g;if(!g)return;MS.g=null;const last=g.q[g.q.length-1],v=!last||e.timeStamp-last.t>100?0:vel(g);
-  if(g.ax=='y')MS.vy=cl(v,-7000,7000);else if(g.ax=='x'){const w=stepW(),n=slots.length-1;let i=Math.round((MS.x+v*.12)/w);i=cl(i,g.i0-1,g.i0+1);const dd=MS.x-g.i0*w;if(i==g.i0)i=Math.abs(v)>300?g.i0+Math.sign(v):Math.abs(dd)>w*.18?g.i0+Math.sign(dd):i;MS.tx=cl(cl(i,0,n)*w,0,maxSX())}};
+  if(g.ax=='y'){const m=mobMax();MS.vy=MS.y<0||MS.y>m?0:cl(v,-7000,7000)}else if(g.ax=='x'){const w=stepW(),n=slots.length-1;let i=Math.round((MS.x+v*.12)/w);i=cl(i,g.i0-1,g.i0+1);const dd=MS.x-g.i0*w;if(i==g.i0)i=Math.abs(v)>300?g.i0+Math.sign(v):Math.abs(dd)>w*.18?g.i0+Math.sign(dd):i;MS.tx=cl(cl(i,0,n)*w,0,maxSX())}};
  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
  box.addEventListener('click',e=>{if(MS.moved){e.preventDefault();e.stopPropagation();MS.moved=false}},true);
- box.addEventListener('wheel',e=>{if(!mob||view!='case')return;e.preventDefault();MS.vy=0;if(e.target.closest('.sl')&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){MS.x+=e.deltaX;MS.tx=MS.x;clearTimeout(MS.wt);MS.wt=setTimeout(()=>{const w=stepW();MS.tx=cl(cl(Math.round(MS.x/w),0,slots.length-1)*w,0,maxSX())},120)}else MS.ty+=e.deltaY*(e.deltaMode==1?33:1)},{passive:false})}
+ box.addEventListener('wheel',e=>{if(!mob||view!='case')return;e.preventDefault();MS.vy=0;if(e.target.closest('.sl')&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){MS.x+=e.deltaX;MS.tx=MS.x;clearTimeout(MS.wt);MS.wt=setTimeout(()=>{const w=stepW();MS.tx=cl(cl(Math.round(MS.x/w),0,slots.length-1)*w,0,maxSX())},120)}else{MS.ty=cl(MS.y+e.deltaY*(e.deltaMode==1?33:1),0,mobMax());MS.y=MS.ty}},{passive:false})}
 /* фокус їде від верху до низу вікна разом зі скролом, тому й перший, і останній розділ досяжні */
 const maxS=()=>Math.max(1,total-H),focusAt=c=>{const m=maxS(),h=LAY.h,a=h*.5,z=H-h*.5,M=mob?H*.5:H*.42,r=Math.min(m*.3,h*2),e=Math.min(m*.3,h*3);return c+(c<r?a+(M-a)*c/r:c>m-e?z+(M-z)*(m-c)/e:M)},focus=()=>focusAt(cs),
  scrollFor=y=>{let a=0,b=maxS();for(let i=0;i<24;i++){const c=(a+b)/2;focusAt(c)<y?a=c:b=c}return a},secScroll=k=>k?scrollFor(slotY(starts[k])+LAY.h*.45):0;
