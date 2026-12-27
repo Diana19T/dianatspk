@@ -66,8 +66,8 @@ function mobTouch(box){const vel=g=>{const q=g.q,l=q[q.length-1];let k=q.length-
  box.addEventListener('pointerdown',e=>{if(!mob||view!='case'||!e.isPrimary)return;MS.vy=0;MS.ty=MS.y;MS.moved=false;MS.g={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ax:null,sl:!!e.target.closest('.sl'),i0:Math.round(MS.x/stepW()),q:[]}});
  box.addEventListener('pointermove',e=>{const g=MS.g;if(!g||!e.isPrimary)return;
   if(!g.ax){if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6)return;g.ax=g.sl&&Math.abs(e.clientX-g.x0)>Math.abs(e.clientY-g.y0)?'x':'y';MS.moved=true;g.x=e.clientX;g.y=e.clientY}
-  for(const c of e.getCoalescedEvents?.()||[e]){const dx=c.clientX-g.x,dy=c.clientY-g.y;g.x=c.clientX;g.y=c.clientY;
-   if(g.ax=='y'){const m=mobMax(),r=MS.ty<0||MS.ty>m?.35:1;MS.ty-=dy*r;g.q.push({p:MS.ty,t:c.timeStamp})}else{MS.x-=dx;MS.tx=MS.x;g.q.push({p:MS.x,t:c.timeStamp})}}
+  const cs=e.getCoalescedEvents?.();for(const c of cs&&cs.length?cs:[e]){const dx=c.clientX-g.x,dy=c.clientY-g.y;g.x=c.clientX;g.y=c.clientY;
+   if(g.ax=='y'){const m=mobMax(),r=MS.ty<0||MS.ty>m?.35:1;MS.ty-=dy*r;g.q.push({p:MS.ty,t:c.timeStamp||e.timeStamp})}else{MS.x-=dx;MS.tx=MS.x;g.q.push({p:MS.x,t:c.timeStamp||e.timeStamp})}}
   if(g.q.length>40)g.q.splice(0,g.q.length-40)});
  const up=e=>{const g=MS.g;if(!g)return;MS.g=null;const last=g.q[g.q.length-1],v=!last||e.timeStamp-last.t>100?0:vel(g);
   if(g.ax=='y')MS.vy=cl(v,-7000,7000);else if(g.ax=='x'){const w=stepW(),n=slots.length-1;let i=Math.round((MS.x+v*.12)/w);i=cl(i,g.i0-1,g.i0+1);const dd=MS.x-g.i0*w;if(i==g.i0)i=Math.abs(v)>300?g.i0+Math.sign(v):Math.abs(dd)>w*.18?g.i0+Math.sign(dd):i;MS.tx=cl(cl(i,0,n)*w,0,maxSX())}};
