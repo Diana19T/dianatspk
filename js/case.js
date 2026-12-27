@@ -2,7 +2,7 @@
    Ліворуч шкала з розділами, посередині колонка екранів 415×251 з проміжком 14, праворуч опис. */
 const FISH=.035;       // риб'яче око під час скролу: 0 = вимкнути, .035 = ледь помітно, .1 = сильно
 const CASE_BLUR=11;
-const FISH_ROW=.07;    // телефон: риб'яче око стрічки під час гортання, 0 = вимкнути    // розмиття країв, px (на головній 24)
+const FISH_ROW=.07;    // телефон: риб'яче око стрічки (постійне), 0 = вимкнути    // розмиття країв, px (на головній 24)
 const SHOT=[415,251,14],SHOT_AR=415/251,TICKS=57;
 const DIM=.55;         // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
@@ -123,7 +123,7 @@ function warmStrip(){if(!glOk||strip)return;makeStrip();if(!strip)return;const {
 /* телефон: та сама стрічка, але вбік; краї розмиває той самий шейдер, що й на головній */
 function drawRow(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
- const R=mobRects(),r0=R[0];gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,r0?r0.top+r0.height/2:H/2);gl.uniform1f(u.rho,V*.62);gl.uniform1f(u.A,FISH_ROW*MS.fv);   // риб'яче око, поки стрічка рухається
+ const R=mobRects(),r0=R[0];gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,r0?r0.top+r0.height/2:H/2);gl.uniform1f(u.rho,V*.62);gl.uniform1f(u.A,FISH_ROW);   // риб'яче око стрічки: постійне, і в русі, і в спокої
  R.forEach((r,i)=>{if(r.left+r.width<-20||r.left>V+20||r.top+r.height<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.useProgram(main);if(post)edges(V/2,H/2,EDGE?V*EDGE*1.7:0,dk?.04:1);else gl.enable(gl.DEPTH_TEST)}
 function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip,X=LAY.x+LAY.w/2;
