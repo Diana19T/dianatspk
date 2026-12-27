@@ -139,7 +139,7 @@ html.hz #case .ttl{display:block;margin:0 var(--px) 48px calc(var(--px) + 12px);
 html.hz [data-view=case] #close,html.hz #case #chip{display:none!important}
 .mbar{display:none}
 html.hz #case .mbar{display:flex;top:auto;height:auto;align-items:center;justify-content:space-between;position:fixed;left:22px;right:22px;bottom:22px;z-index:3}
-.mbar>*{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--strong) 7%,var(--bg));color:var(--strong)}
+.mbar>*{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--strong) 7%,var(--bg));color:var(--strong)}
 html.hz #case::after{height:120px;bottom:10px}
 html.hz #case .sw{margin-bottom:110px}
 /* телефон: ритм тексту як у референсі (eugenetkv.com): між абзацами й блоками 24px */
