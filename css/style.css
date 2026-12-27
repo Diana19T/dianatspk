@@ -150,3 +150,6 @@ html.hz #case .txt h3{margin:24px 0 8px}
 html.hz #case .txt p.site{margin-top:28px}
 html.hz #case .txt>:last-child{margin-bottom:0}
 html.hz #case .tx .txt.on{margin-bottom:0}html.hz #case .wrap{padding-bottom:0}html.hz #case #next{margin-top:12px}
+/* телефон: щільність рядків як у референсі (eugenetkv.com на тому самому iPhone): текст 16/21, дані 13/18, колонка підписів 82px */
+html.hz #case .txt{line-height:21px}html.hz #case .txt h3{line-height:21px}html.hz #case .txt li:before{line-height:21px}
+html.hz #case .txt dl{line-height:18px;grid-template-columns:82px 1fr}
