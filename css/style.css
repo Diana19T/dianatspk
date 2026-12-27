@@ -142,3 +142,10 @@ html.hz #case .mbar{display:flex;top:auto;height:auto;align-items:center;justify
 .mbar>*{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--strong) 7%,var(--bg));color:var(--strong)}
 html.hz #case::after{height:120px;bottom:10px}
 html.hz #case .sw{margin-bottom:110px}
+/* телефон: ритм тексту як у референсі (eugenetkv.com): між абзацами й блоками 24px */
+html.hz #case .txt h2{margin:0 0 24px}
+html.hz #case .txt p{margin:0 0 24px}
+html.hz #case .txt dl{margin:24px 0}
+html.hz #case .txt h3{margin:24px 0 8px}
+html.hz #case .txt p.site{margin-top:28px}
+html.hz #case .txt>:last-child{margin-bottom:0}
