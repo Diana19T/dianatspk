@@ -135,7 +135,7 @@ html:not(.hz) #case .ec+.ec{top:auto;bottom:var(--cm)}#case figure{margin:0 0 0 
 /* телефон: проєкт — картка з відступом 10px; назва вгорі, внизу кнопки ← ✕ → (як у 6g-studio) */
 html.hz #cbg b{inset:10px;border-radius:18px}
 html.hz #case{--px:32px;clip-path:inset(10px round 18px)}
-html.hz #case .ttl{display:block;margin:0 var(--px) 22px calc(var(--px) + 12px);font:500 clamp(15px,4.52vw,22px)/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--strong)}
+html.hz #case .ttl{display:block;margin:0 var(--px) 42px calc(var(--px) + 12px);font:500 clamp(15px,4.52vw,22px)/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--strong)}
 html.hz [data-view=case] #close,html.hz #case #chip{display:none!important}
 .mbar{display:none}
 html.hz #case .mbar{display:flex;top:auto;height:auto;align-items:center;justify-content:space-between;position:fixed;left:22px;right:22px;bottom:22px;z-index:3}
