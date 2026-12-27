@@ -1,7 +1,8 @@
 /* ===== СТОРІНКА ПРОЄКТУ (макет Desktop - 13) =====
    Ліворуч шкала з розділами, посередині колонка екранів 415×251 з проміжком 14, праворуч опис. */
 const FISH=.035;       // риб'яче око під час скролу: 0 = вимкнути, .035 = ледь помітно, .1 = сильно
-const CASE_BLUR=11;    // розмиття країв, px (на головній 24)
+const CASE_BLUR=11;
+const FISH_ROW=.07;    // телефон: риб'яче око стрічки під час гортання, 0 = вимкнути    // розмиття країв, px (на головній 24)
 const SHOT=[415,251,14],SHOT_AR=415/251,TICKS=57;
 const DIM=.55;         // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
@@ -13,7 +14,7 @@ function drafts(p){const [mw,mh]=MAINS[p.id],[l,r]=SIDES[p.id],v=(x,y,h)=>[x,y,h
  return [[s(M),s(A,{part:'all'})],[s(M,{wire:1}),s(M)],[s(L,{wire:1,part:'side'}),s(A,{wire:1,part:'all'}),s(R,{wire:1,part:'side'})],[s(L,{part:'side'}),s(R,{part:'side'})],[s(v(-mw*.2,-mh*.22,hm*.5)),s(v(mw*.18,mh*.16,hm*.5))],[s(M,{bg:soft}),s(L,{part:'side',bg:ink}),s(R,{part:'side',bg:soft})],[s(M)]]}
 
 let csX=0,cs=0,csV=0,cA=0,caseI=-1,slots=[],starts=[],total=1,strip=null,shotTex=[],LAY={x:0,w:1,h:1,g:14,k:1},actSec=-1,steps=[],stepOf=[],actStep=-1,txts=[],figs=[],tops=[],dimA=[];
-function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:22,w:V-80,h:(V-80)/SHOT_AR,g:10,top:120}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
+function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);LAY=mob?{k:1,x:40,w:V-80,h:(V-80)/SHOT_AR,g:10,top:120}:{k,x:242*k,w:SHOT[0]*k,h:SHOT[1]*k,g:SHOT[2]*k,top:14*k};
  const s=root.style;for(const [n,v] of [['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]])s.setProperty(n,v+'px');
  total=LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
@@ -32,7 +33,7 @@ function fillCase(i){ev('fill');const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=ty
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><b>${String(k+1).padStart(2,'0')}</b><span>${t}</span></button>`).join('')}</div>
  <div class="wrap"><h1 class="sr">${p.name}</h1>${mob?`<div class="sw"><div class="sl">${slots.map((_,k)=>fig(k)).join('')}</div></div><div class="tx">${steps.map((_,j)=>art(j)).join('')}</div>`:story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
  <button id="next"><span>ДАЛІ</span><b>${n.name}</b></button><div id="chip" aria-hidden="true"></div><div class="ec"><i></i><i></i><i></i><i></i></div><div class="ec"><i></i><i></i><i></i><i></i></div>`;
- txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{y:0,ty:0,vy:0,x:0,tx:0,g:null,ay:-1,ax:-1,base:null});caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
+ txts=[...box.querySelectorAll('.txt')];figs=[...box.querySelectorAll('figure')];dimA=slots.map(()=>1);box.scrollTop=0;cs=csV=0;cA=0;actSec=actStep=-1;box._mob=mob;Object.assign(MS,{fv:0,y:0,ty:0,vy:0,x:0,tx:0,g:null,ay:-1,ax:-1,base:null});caseLayout();document.fonts?.ready.then(()=>{if(caseI==i){caseMeasure();scaleTicks()}});
  $('#next').onclick=()=>location.hash=n.id;
  box.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>box.scrollTo({top:secScroll(+b.dataset.k),behavior:calm?'auto':'smooth'}));
  if(glOk){shotTex.forEach(t=>t&&!cachedTex.has(t)&&gl.deleteTexture(t));shotTex=slots.map(u=>shotCache[u]||null);loadShots(i,p)}
@@ -47,7 +48,7 @@ async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
    швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
-const MS={y:0,ty:0,vy:0,x:0,tx:0,g:null,moved:false,t:0,ay:-1,ax:-1,base:null};
+const MS={fv:0,y:0,ty:0,vy:0,x:0,tx:0,g:null,moved:false,t:0,ay:-1,ax:-1,base:null};
 const stepW=()=>(figs[0]?figs[0].offsetWidth:LAY.w)+LAY.g,maxSX=()=>Math.max(0,slots.length*stepW()-LAY.g+LAY.x*2-V);
 /* опір за краєм, як в iOS: чим далі тягнеш, тим важче */
 const band=(x,m,k=.55)=>x<0?-(1-1/(-x*k/H+1))*H:x>m?m+(1-1/((x-m)*k/H+1))*H:x;
@@ -60,6 +61,7 @@ function mobTick(){if(MS.t==0)ev('mob');const box=$('#case'),sl=box.querySelecto
   if(Math.abs(MS.vy)<4&&MS.y>=0&&MS.y<=maxY)MS.vy=0;MS.ty=MS.y}else if(calm){MS.y=cl(MS.ty,0,maxY)}
  if(!MS.g){MS.x+=(MS.tx-MS.x)*f(.16);if(Math.abs(MS.tx-MS.x)<.3)MS.x=MS.tx}MS.x=cl(MS.x,-90,maxX+90);
  if(MS.y!=MS.ay){MS.ay=MS.y;const t=`translate3d(0,${-MS.y}px,0)`;box.querySelector('.wrap').style.transform=t;$('#next').style.transform=t}
+ {const d=MS.ax<0?0:Math.abs(MS.x-MS.ax),t=calm?0:cl(d/28,0,1);MS.fv+=(t-MS.fv)*f(t>MS.fv?.25:.08);if(MS.fv<.003)MS.fv=0}
  if(MS.x!=MS.ax){MS.ax=MS.x;sl.style.transform=`translate3d(${-MS.x}px,0,0)`;slidePick()}}
 /* де зараз картинки на екрані: рахуємо, а не міряємо, щоб не смикати макет щокадру */
 function mobRects(){if(!figs[0])return[];if(!MS.base){const r=figs[0].getBoundingClientRect();MS.base={top:r.top+Math.max(0,MS.ay),left:r.left+Math.max(0,MS.ax),w:r.width,h:r.height}}const b=MS.base,w=stepW();return figs.map((_,i)=>({left:b.left+i*w-MS.x,top:b.top-MS.y,width:b.w,height:b.h}))}
@@ -121,8 +123,8 @@ function warmStrip(){if(!glOk||strip)return;makeStrip();if(!strip)return;const {
 /* телефон: та сама стрічка, але вбік; краї розмиває той самий шейдер, що й на головній */
 function drawRow(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
- gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,0);
- mobRects().forEach((r,i)=>{if(r.right<-20||r.left>V+20||r.bottom<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
+ const R=mobRects(),r0=R[0];gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,r0?r0.top+r0.height/2:H/2);gl.uniform1f(u.rho,V*.62);gl.uniform1f(u.A,FISH_ROW*MS.fv);   // риб'яче око, поки стрічка рухається
+ R.forEach((r,i)=>{if(r.left+r.width<-20||r.left>V+20||r.top+r.height<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.useProgram(main);if(post)edges(V/2,H/2,EDGE?V*EDGE*1.7:0,dk?.04:1);else gl.enable(gl.DEPTH_TEST)}
 function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip,X=LAY.x+LAY.w/2;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);

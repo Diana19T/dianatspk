@@ -115,7 +115,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
  const q=calm?1:1-Math.exp(-dt*6),tx=0,to=view=='case'?1:0,tp=view=='about'||view=='contacts'?1:0;S.p+=(tp-S.p)*q;
  S.x+=(tx-S.x)*q;S.o+=(to-S.o)*q;if(started)S.k+=(1-S.k)*(1-Math.exp(-dt*3));for(const [k,v] of [['x',tx],['o',to],['p',tp],['k',1]])if(Math.abs(S[k]-v)<.0008)S[k]=v;
  caseTick(kk);const cr=caseRect(),o1=S.o,fw=FW,fh=FH,ap=S.k,out=GAP*(1-cl(o1,0,1)),w=mix(fw,cr.w,o1),h=mix(fh,cr.h,o1),cx=mix(V/2+S.x,cr.x+cr.w/2,o1),cy=mix(mob?TOP+fh/2:H*.5,cr.y+cr.h/2,o1),x=cx-w/2,y=cy-h/2;
- const g=[x,y,w,h,cs,csX,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
+ const g=[x,y,w,h,cs,csX,typeof MS!='undefined'?MS.fv.toFixed(3):0,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
  if(g!=sig){sig=g;
   if(mob){T($('#l3'),x-out,0);T($('#l4'),x+w+out-1,0);T($('#frame'),x-out,y-out,w+out*2,h+out*2);
    root.style.setProperty('--fb',y+h+out+'px');T($('#tagA'),x-out+8,y-out-20);T($('#tagB'),x+w+out-8-$('#tagB').offsetWidth,y+h+out+9);ribbon(y+h+out+58);$('#desc').style.top=y+h+out+56+'px'}
