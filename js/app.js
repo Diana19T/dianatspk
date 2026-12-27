@@ -143,9 +143,9 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
   if(glOk){if(!tex[j%N]||skip)continue;gl.uniform1f(U.a,a);gl.uniform1f(U.fl,ease(near));gl.uniform1f(U.front,Math.abs(a)<STEPA?1:0);gl.bindTexture(gl.TEXTURE_2D,tex[j%N]);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)}
   else{const e=flats[j].style,bk=Math.abs(a)>Math.PI/2;e.width=fw+'px';e.height=fh+'px';e.left=-fw/2+'px';e.top=-fh/2+'px';e.visibility=skip?'hidden':'';e.transform=mob?`rotateY(${a}rad) translateZ(${Rr}px)${bk?' scaleX(-1)':''}`:`rotateX(${-a}rad) translateZ(${Rr}px)${bk?' scaleY(-1)':''}`;e.filter=near>.5?'none':`grayscale(.85) ${bk?'blur(3px) ':''}${dk?'brightness(.45)':'contrast(.65) brightness(1.2)'}`}}
  if(glOk&&post)edges(cx,cy,EDGE?mob?Math.max(0,Math.min(V*EDGE*1.7,x-8)):Math.max(0,Math.min(H*EDGE,y-34)):0,dk?.04:1);
- if(glOk&&!checked&&tex.filter(Boolean).length==N&&S.k==1&&view=='index'){checked=true;const px=new Uint8Array(4);gl.readPixels(cx*dpr|0,(H-cy)*dpr|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(!px[3]||gl.getError())toFlat()}
+ if(glOk&&!checked&&tex.filter(Boolean).length==N&&S.k==1&&view=='index'&&S.o<=0&&S.p<=0&&!cvClear){const px=new Uint8Array(4);gl.readPixels(cx*dpr|0,(H-cy)*dpr|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(!px[3]||gl.getError()){if(++badPx>=3)toFlat()}else checked=true}   // WebGL справді не малює: перевіряємо лише на спокійній головній і вимикаємо після трьох невдач поспіль, а не через один порожній кадр переходу
 }
-let checked=false;
+let checked=false,badPx=0;
 /* скільки треба розгорнути барабан, щоб верхня й нижня картки гарантовано заходили за край вікна, як у макеті */
 function unroll(R,pr,cy){const need=Math.max(cy,H-cy)+14,b=STEPA+165.5*gu/R;for(let e=.2;e<1;e+=.05){const z=mix(R*Math.cos(b),R,e)-R;if(mix(R*Math.sin(b),R*b,e)*pr/(pr-z)>=need)return e}return 1}
 /* ===== ПРО МЕНЕ, КОНТАКТИ: мініатюри в тексті збільшуються біля курсора ===== */
