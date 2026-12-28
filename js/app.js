@@ -5,6 +5,8 @@ const EDGE=.05;    // розмите поле біля краю: частка в
 const BLUR=24;    // сила розмиття на самому краю, px
 const FLARE=0;    // форма біля краю: мінус = звужується і тікає вглиб разом із колесом, 0 = рівно, плюс = розтікається назовні
 
+/* останнє слово абзацу «чіпляється» нерозривним пробілом до попереднього, щоб не лишалось самотнім у рядку (для браузерів без text-wrap:pretty) */
+const noOrphan=t=>t.replace(/ ([^ \u00a0]+\s*)$/,'\u00a0$1'),noOrphans=root=>root.querySelectorAll('p,li,dd,blockquote,h3').forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,last=null;while(n=w.nextNode())if(n.data.trim())last=n;if(last&&/ \S+\s*$/.test(last.data))last.data=noOrphan(last.data)});
 const $=s=>document.querySelector(s),N=PROJECTS.length,mix=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
 /* на телефоні назви стоять стрічкою під рамкою і їдуть разом із колесом */
@@ -99,7 +101,7 @@ function ambient(){const c=document.querySelectorAll('#amb canvas');if(!imgs[cur
 const pre={};   // перший екран проєкту в кадрі розпаковуємо заздалегідь, щоб натискання не чекало на картинку
 function preFirst(p){const st=typeof CASES!='undefined'&&CASES[p.id],f=st&&st[0]&&st[0].img[0];if(!f)return;const u=`img/${f}.jpg`;if(pre[u])return;const m=new Image();m.decoding='async';m.src=u;m.decode?.().catch(()=>{});pre[u]=m}
 function setCur(i){if(i==cur)return;cur=i;const p=PROJECTS[i];if(mob)preFirst(p);document.querySelectorAll('#list li').forEach((l,k)=>{l.className=k==i?'a':'';l.firstChild.setAttribute('aria-current',k==i)});
- $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=p.desc;$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
+ $('#tagA').textContent=p.a;$('#tagB').textContent=p.b;$('#desc').textContent=noOrphan(p.desc);$('#frame').setAttribute('aria-label','Відкрити '+p.name);ambient()}
 const T=(e,x,y,w,h)=>{const s=e.style;s.transform=`translate(${x}px,${y}px)`;if(w!=null)s.width=w+'px';if(h!=null)s.height=h+'px'};
 /* діагностика: dianatspk.vercel.app/?perf показує внизу екрана кадри, що тривали довше 60 мс */
 const PERF=/[?&]perf/.test(location.search),evs=[],ev=n=>{if(PERF)evs.push(n)};let jsT=0;let perfEl=null;function perfLog(t){if(!perfEl){perfEl=document.createElement('pre');perfEl.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px;font:11px/1.3 monospace;background:#000c;color:#0f0;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(perfEl)}perfEl.textContent=(t+'\n'+perfEl.textContent).slice(0,600)}
@@ -169,6 +171,7 @@ $('#rib').onclick=e=>{const b=e.target.closest('button');if(b&&!moved)go(+b.data
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 /* клік по картці над або під рамкою (на телефоні: збоку від рамки) повертає колесо на один крок */
 addEventListener('click',e=>{if(moved||view!='index'||e.target!=document.body&&e.target!=document.documentElement)return;const r=$('#frame').getBoundingClientRect();if(mob){if(e.clientY>r.top&&e.clientY<r.bottom)turnBy(e.clientX<r.left?-1:1);return}if(e.clientX<r.left||e.clientX>r.right)return;turnBy(e.clientY<r.top?-1:1)});
+document.querySelectorAll('.page').forEach(noOrphans);
 $('#desc').onclick=()=>{if(view=='index')location.hash=PROJECTS[cur].id};
 $('#frame').onclick=()=>{if(!moved)location.hash=view=='index'?PROJECTS[cur].id:'works'};
 {const f=$('#frame'),P=$('#pill');f.addEventListener('pointermove',e=>{const on=e.pointerType=='mouse'&&view=='index'&&!drag;P.classList.toggle('on',on);if(on){P.textContent='ВІДКРИТИ ПРОЄКТ →';P.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}});f.addEventListener('pointerleave',()=>P.classList.remove('on'))}
