@@ -48,7 +48,9 @@ const frame=()=>new Promise(r=>requestAnimationFrame(r));
 async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
  const ok=m=>m&&(m.naturalWidth||m.width);
  if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(shotTex[k])continue;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
- slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,arOf(k),W);sig=''}catch{root.classList.remove('gl')}})}
+ /* комп'ютер: перший екран одразу (він потрібен у кінці переходу), решта по одній за кадр і лише після анімації відкриття, щоб вона не застигала */
+ const one=async k=>{if(shotTex[k])return;const m=await pic(slots[k]);if(caseI!=i||!glOk||!ok(m))return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,arOf(k),W);sig=''}catch{root.classList.remove('gl')}};
+ await one(0);while(caseI==i&&S.o<.99)await frame();for(let k=1;k<slots.length;k++){if(caseI!=i||!glOk)return;await frame();await one(k)}}
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
    швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
