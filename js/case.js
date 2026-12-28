@@ -141,6 +141,6 @@ function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=s
 function caseEvents(){mobTouch($('#case'));const pill=$('#pill'),Z={prev:'← ПОПЕРЕДНІЙ ПРОЄКТ',next:'НАСТУПНИЙ ПРОЄКТ →',close:'ЗАКРИТИ'};
  const zone=e=>{if(view!='case'||mob||S.o<.9||caseI<0||e.target.closest?.('button,a,header,#close'))return null;const x=e.clientX,y=e.clientY,mx=LAY.cmx||0,my=LAY.cm||0;
   if(x<mx||x>V-mx||y<my||y>H-my)return'close';return x<V/2?'prev':'next'};
- addEventListener('pointermove',e=>{const z=e.pointerType=='mouse'?zone(e):null;if(view!='case'&&!pill.classList.contains('on'))return;if(view=='case'||!z){pill.classList.toggle('on',!!z);if(z){pill.textContent=Z[z];pill.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}}});
+ addEventListener('pointermove',e=>{const z=e.pointerType=='mouse'?zone(e):null;if(view!='case')return;pill.classList.toggle('on',!!z);if(z){pill.textContent=Z[z];pill.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}});
  addEventListener('click',e=>{const z=zone(e);if(!z||String(getSelection()))return;pill.classList.remove('on');location.hash=z=='close'?'works':PROJECTS[(caseI+(z=='next'?1:-1)+N)%N].id});
  document.addEventListener('pointerleave',()=>{if(view=='case')pill.classList.remove('on')})}
