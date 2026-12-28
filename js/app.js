@@ -166,7 +166,7 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)}
 addEventListener('click',e=>{if(moved||view!='index'||e.target!=document.body&&e.target!=document.documentElement)return;const r=$('#frame').getBoundingClientRect();if(mob){if(e.clientY>r.top&&e.clientY<r.bottom)turnBy(e.clientX<r.left?-1:1);return}if(e.clientX<r.left||e.clientX>r.right)return;turnBy(e.clientY<r.top?-1:1)});
 $('#desc').onclick=()=>{if(view=='index')location.hash=PROJECTS[cur].id};
 $('#frame').onclick=()=>{if(!moved)location.hash=view=='index'?PROJECTS[cur].id:'works'};
-{const f=$('#frame'),P=$('#pill');f.addEventListener('pointermove',e=>{const on=e.pointerType=='mouse'&&view=='index'&&!drag;P.classList.toggle('on',on);if(on){P.textContent='КЛІКНИ, ЩОБ ВІДКРИТИ';P.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}});f.addEventListener('pointerleave',()=>P.classList.remove('on'))}
+{const f=$('#frame'),P=$('#pill');f.addEventListener('pointermove',e=>{const on=e.pointerType=='mouse'&&view=='index'&&!drag;P.classList.toggle('on',on);if(on){P.textContent='ВІДКРИТИ ПРОЄКТ →';P.style.transform=`translate(${e.clientX+14}px,${e.clientY+16}px)`}});f.addEventListener('pointerleave',()=>P.classList.remove('on'))}
 const theme=d=>{root.classList.toggle('dark',d);$('#theme').textContent=d?'СВІТЛА ВЕРСІЯ':'ТЕМНА ВЕРСІЯ';try{localStorage.setItem('dt-wheel-theme',d?1:0)}catch{}};
 $('#theme').onclick=()=>theme(!root.classList.contains('dark'));try{if(localStorage.getItem('dt-wheel-theme')==1)theme(true)}catch{}
 /* Скрол. Сторінка не прокручується: рух додається до цілі F, а картки плавно її наздоганяють.
