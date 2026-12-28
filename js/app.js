@@ -37,8 +37,8 @@ if(gl){const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compi
   if(back)c=S(u,l);else{vec2 k=vel*.006*(hzf>.5?vec2(1.,0.):vec2(0.,1.));c=vec3(texture(t,u+k).r,texture(t,u).g,texture(t,u-k).b);}
   vec2 p=vec2(gl_FragCoord.x/dp,v.y-gl_FragCoord.y/dp);
   float inn=front*step(f.x,p.x)*step(p.x,f.z)*step(f.y,p.y)*step(p.y,f.w),g=dot(c,vec3(.3,.59,.11));
-  vec3 side=mix(mix(vec3(g),c,.12)*.72+.25,mix(vec3(g),c,.12)*.5,dk);side=mix(side,bg,clamp(d*2.2,0.,.5));   // бокові: сірі, далі від рамки світліші
-  vec3 rear=mix(mix(vec3(g),c,.25)*mix(.82,.62,dk),bg,.22);
+  vec3 side=mix(mix(vec3(g),c,.9)*.88+.1,mix(vec3(g),c,.9)*.62,dk);side=mix(side,bg,clamp(d*2.2,0.,.5));   // бокові: кольорові, лише трохи світліші (темна тема – темніші), далі від рамки зливаються з фоном
+  vec3 rear=mix(mix(vec3(g),c,.85)*mix(.88,.55,dk),bg,.22);
   o=vec4(back?rear:mix(side,c,inn),1.)*al;}`));
  gl.linkProgram(P);if(gl.getProgramParameter(P,gl.LINK_STATUS)){gl.useProgram(P);for(const n of ['v','c','sz','a','R','fl','ry','zo','pr','un','f','dp','dk','al','vel','front','bg','hz','hzf'])U[n]=gl.getUniformLocation(P,n);
  const Q=24,A=[],E=[];for(let y=0;y<=Q;y++)for(let x=0;x<=Q;x++){A.push(x/Q,y/Q);if(x<Q&&y<Q){const i=y*(Q+1)+x;E.push(i,i+Q+1,i+1,i+1,i+Q+1,i+Q+2)}}
@@ -146,7 +146,7 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
  else $('#flat').style.cssText=`visibility:${hide?'hidden':'visible'};perspective:${pr}px;perspective-origin:${cx}px ${cy}px;opacity:${al}`,$('#flat .in').style.transform=`translate3d(${cx}px,${cy}px,${-Rr-zo}px) ${mob?'rotateX':'rotateY'}(${ry}rad)`;
  for(let j=0;j<M;j++){let a=mod((j-I)*STEPA+Math.PI,Math.PI*2)-Math.PI;const near=1-cl(Math.abs(a)/STEPA,0,1),skip=solo&&near<.5;
   if(glOk){if(!tex[j%N]||skip)continue;gl.uniform1f(U.a,a);gl.uniform1f(U.fl,ease(near));gl.uniform1f(U.front,Math.abs(a)<STEPA?1:0);gl.bindTexture(gl.TEXTURE_2D,tex[j%N]);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)}
-  else{const e=flats[j].style,bk=Math.abs(a)>Math.PI/2;e.width=fw+'px';e.height=fh+'px';e.left=-fw/2+'px';e.top=-fh/2+'px';e.visibility=skip?'hidden':'';e.transform=mob?`rotateY(${a}rad) translateZ(${Rr}px)${bk?' scaleX(-1)':''}`:`rotateX(${-a}rad) translateZ(${Rr}px)${bk?' scaleY(-1)':''}`;e.filter=near>.5?'none':`grayscale(.85) ${bk?'blur(3px) ':''}${dk?'brightness(.45)':'contrast(.65) brightness(1.2)'}`}}
+  else{const e=flats[j].style,bk=Math.abs(a)>Math.PI/2;e.width=fw+'px';e.height=fh+'px';e.left=-fw/2+'px';e.top=-fh/2+'px';e.visibility=skip?'hidden':'';e.transform=mob?`rotateY(${a}rad) translateZ(${Rr}px)${bk?' scaleX(-1)':''}`:`rotateX(${-a}rad) translateZ(${Rr}px)${bk?' scaleY(-1)':''}`;e.filter=near>.5?'none':`saturate(.9) ${bk?'blur(3px) ':''}${dk?'brightness(.62)':'contrast(.9) brightness(1.08)'}`}}
  if(glOk&&post)edges(cx,cy,EDGE?mob?Math.max(0,Math.min(V*EDGE*1.7,x-8)):Math.max(0,Math.min(H*EDGE,y-34)):0,dk?.04:1);
  if(glOk&&!checked&&tex.filter(Boolean).length==N&&S.k==1&&view=='index'&&S.o<=0&&S.p<=0&&!cvClear){const px=new Uint8Array(4);gl.readPixels(cx*dpr|0,(H-cy)*dpr|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(!px[3]||gl.getError()){if(++badPx>=3)toFlat()}else checked=true}   // WebGL справді не малює: перевіряємо лише на спокійній головній і вимикаємо після трьох невдач поспіль, а не через один порожній кадр переходу
 }
