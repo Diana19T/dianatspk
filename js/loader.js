@@ -25,7 +25,7 @@ function D(X,Y,w,h){if(w<1.5||h<1.5)return;const {cw,ch,sx,rx,ry}=shape(w,h),q=.
  const a=X+sx,b=Y+(h-ch)/2,r=Math.min(cw*.75,ch/2);x.moveTo(a,b);x.lineTo(a,b+ch);x.lineTo(a+cw-r,b+ch);x.quadraticCurveTo(a+cw,b+ch,a+cw,b+ch-r);x.lineTo(a+cw,b+r);x.quadraticCurveTo(a+cw,b,a+cw-r,b);x.closePath()}
 /* частки -> місця: проміжок з'являється разом із літерою */
 function lay(p,L,g){const on=p.map(v=>cl(v/.05,0,1));let gaps=0,seen=0;const gg=on.map(v=>{const s=Math.min(v,seen)*g;seen=Math.max(seen,v);gaps+=s;return s}),sum=p.reduce((a,b)=>a+b,0);let o=0;return p.map((v,k)=>{o+=gg[k];const s=v/sum*(L-gaps),r=[o,s];o+=s;return r})}
-function stage(){const m=Math.min(36,W*.05),w=W-m*2,h=Math.min(H-m*2,w*1.25);return{X:m,Y:(H-h)/2,w,h,g:Math.max(10,Math.min(w,h)*.028)}}
+function stage(){const m=Math.min(36,W*.05),w=W-m*2,h=W<=800&&H>W?H-m*2:Math.min(H-m*2,w*1.25);/* телефон (вертикальний екран): букви на всю висоту */return{X:m,Y:(H-h)/2,w,h,g:Math.max(10,Math.min(w,h)*.028)}}
 function draw(f,zoom=0){const s=stage(),dk=dark();x.setTransform(d,0,0,d,0,0);x.fillStyle=dk?'#080808':'#000';x.fillRect(0,0,W,H);
  if(zoom){const {cw,sx}=shape(s.w,s.h),px=s.X+(dk?sx+cw*.45:sx*.5),py=s.Y+s.h/2,k=Math.exp(zoom*Math.log(dk?Math.max(W/cw,H/(s.h*.2))*2.6:Math.max(W/sx,1)*2.6));x.translate(mix(px,W/2,zoom),mix(py,H/2,zoom));x.scale(k,k);x.translate(-px,-py)}   // світла тема: влітаємо в біле тіло літери, темна: в її отвір
  x.fillStyle='#fff';x.beginPath();const C=lay(f.c,s.w,s.g),R=lay(f.r,s.h,s.g);for(const [ry,rh] of R)for(const [cx,cw] of C)D(s.X+cx,s.Y+ry,cw,rh);x.fill('evenodd')}
