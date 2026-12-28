@@ -114,7 +114,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
  const tt=view=='index'&&!calm?ease(cl((Math.abs(Iv)-.4)/3.2,0,1)):0;turn+=(tt-turn)*kk(tt>turn?.09:.06);if(Math.abs(turn)<.0005)turn=0;   // під час обертання колесо трохи відходить назад, без повороту вбік
  const q=calm?1:1-Math.exp(-dt*6),tx=0,to=view=='case'?1:0,tp=view=='about'||view=='contacts'?1:0;S.p+=(tp-S.p)*q;
  S.x+=(tx-S.x)*q;S.o+=(to-S.o)*q;if(started)S.k+=(1-S.k)*(1-Math.exp(-dt*3));for(const [k,v] of [['x',tx],['o',to],['p',tp],['k',1]])if(Math.abs(S[k]-v)<.0008)S[k]=v;
- caseTick(kk);const cr=caseRect(),o1=S.o,fw=FW,fh=FH,ap=S.k,out=GAP*(1-cl(o1,0,1)),w=mix(fw,cr.w,o1),h=mix(fh,cr.h,o1),cx=mix(V/2+S.x,cr.x+cr.w/2,o1),cy=mix(mob?TOP+fh/2:H*.5,cr.y+cr.h/2,o1),x=cx-w/2,y=cy-h/2;
+ caseTick(kk);const cr=caseRect(),o1=OI=view=='case'?openPath(S.o):S.o,fw=FW,fh=FH,ap=S.k,out=GAP*(1-cl(o1,0,1)),w=mix(fw,cr.w,o1),h=mix(fh,cr.h,o1),cx=mix(V/2+S.x,cr.x+cr.w/2,o1),cy=mix(mob?TOP+fh/2:H*.5,cr.y+cr.h/2,o1),x=cx-w/2,y=cy-h/2;
  const g=[x,y,w,h,cs,csX,typeof MS!='undefined'?MS.fv.toFixed(3):0,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
  if(g!=sig){sig=g;
   if(mob){T($('#l3'),x-out,0);T($('#l4'),x+w+out-1,0);T($('#frame'),x-out,y-out,w+out*2,h+out*2);
@@ -127,13 +127,15 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
  jsT=performance.now()-tj;requestAnimationFrame(tick)}
 /* стрічка назв: активна посередині, сусідні визирають з боків */
 function ribbon(y){ribs.forEach((b,i)=>{const d=mod(i-I+N/2,N)-N/2,a=cl(1-Math.abs(d),0,1),k=mix(.46,1,ease(a)),s=b.style;s.transform=`translate(${V/2+d*V*.41}px,${y}px) translate(-50%,-50%) scale(${k})`;s.opacity=Math.abs(d)>1.7?0:mix(.85,1,a);s.visibility=Math.abs(d)>1.7?'hidden':'';b.setAttribute('aria-current',i==cur)})}
+/* відкриття: перше зображення йде з тією самою швидкістю на старті, що й решта переходу (S.o – експонента), але приходить на місце рівно за 0.5 с і м'яко зупиняється, без довгого «доповзання» в кінці. Закриття не змінюється */
+let OI=0;const openPath=o=>{const t=-Math.log(Math.max(1e-6,1-o))/6,T=.5;return t>=T?1:1-(1-t/T)**3};
 function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('dark')?1:0;
  /* відкрита робота: рівне зображення в рамці, що росте */
  /* картка проєкту росте разом із зображенням і так само стискається при закритті: її край іде від рамки зображення до країв картки, прозорість теж за S.o, а не за CSS-таймером */
  {const C=$('#cbg'),B=C.querySelector('b'),e=S.o;if(e>0){const m=mob?10:(LAY.cm||36),mx=mob?10:(LAY.cmx||36),k=ease(e);const fw2=V-2*mx,fh2=H-2*m,L0=mix(x,mx,k),T0=mix(y,m,k),W0=mix(w,fw2,k),H0=mix(h,fh2,k);B.style.transform=`translate(${L0-mx}px,${T0-m}px) scale(${W0/fw2},${H0/fh2})`;C.style.opacity=cl(e*2.2,0,1);C.style.visibility='visible'}else if(C.style.visibility!='hidden'){C.style.opacity=0;C.style.visibility='hidden'}
   const Pc=$('#case');Pc.style.opacity=view=='case'?cl((e-.55)/.3,0,1):''}
  const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(S.o<1||hold)?1:0;
- if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
+ if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),OI);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
   /* телефон: обкладинка 4:5 плавно перетікає в перший екран проєкту, тож наприкінці переходу WebGL підхоплює ту саму картинку без стрибка */
   if(mob&&caseI==cur&&slots[0]){if(zb.dataset.u!=slots[0]){zb.dataset.u=slots[0];zb.src=slots[0]}T(zb,0,0,w,h);const zo=ease(cl((S.o-.25)/.6,0,1));if(zo>0&&!zbOn)ev('zb');zbOn=zo>0;zb.style.opacity=zo}else{zb.style.opacity=0;zbOn=false}}
  /* барабан: крок дуги 382 px у масштабі макета, тож сусідні картки стоять там, де в Wireframe - 5 */
