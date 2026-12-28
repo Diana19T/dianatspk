@@ -33,7 +33,7 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 #list{position:fixed;z-index:6;left:var(--px);bottom:var(--py);margin:0;padding:0;list-style:none}
 #list button{display:block;font-size:11px;line-height:16px;color:var(--mid);transition:color .3s,font-size .4s cubic-bezier(.2,.8,.2,1),line-height .4s}#list button:hover{color:var(--strong)}
 #list [aria-current=true]{font-size:17px;line-height:23px;font-weight:700;color:var(--strong);letter-spacing:-.03em}
-#desc{position:fixed;z-index:6;right:var(--px);width:min(326px,19vw);bottom:var(--py);font:13px/18px var(--sans);color:var(--ink);margin:0;text-wrap:pretty}
+#desc{position:fixed;z-index:6;right:var(--px);width:min(326px,19vw);bottom:var(--py);font:13px/18px var(--sans);color:var(--ink);margin:0;text-wrap:pretty;text-align:right}
 .idx{transition:opacity .35s}body:not([data-view=index]) .idx{opacity:0;visibility:hidden;pointer-events:none}
 /* інші стани */
 .pane{position:fixed;z-index:7;opacity:0;visibility:hidden;transition:opacity .2s}.pane p{margin:0;font:400 clamp(20px,2vw,30px)/1.28 Onest,var(--sans);letter-spacing:-.02em;color:var(--strong)}.pane dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px;font-size:13px}.pane dt{color:var(--mid)}.pane dd{margin:0}
