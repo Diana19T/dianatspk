@@ -78,7 +78,7 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 #cbg b{position:absolute;inset:var(--cm,36px) var(--cmx,36px);background:var(--bg);border-radius:14px}
 [data-view=case] #cbg{opacity:1;visibility:visible;transition:opacity .5s .15s}
 html:not(.hz) #case{clip-path:inset(var(--cm) var(--cmx) round 14px)}#case .ttl{display:none}html:not(.hz) #case .ttl{display:block;position:fixed;left:var(--tx);top:calc(var(--cm) + var(--cp) + 36px);width:calc(var(--sx) - var(--tx) - 24px);margin:0;font:500 clamp(22px,calc(3.6vw - 16px),48px)/.94 var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--strong)}
-html:not(.hz) [data-view=case] #close{left:var(--tx);right:auto;top:calc(var(--cm) + var(--cp) - 22px)}
+html:not(.hz) [data-view=case] #close{left:var(--tx);right:auto;top:calc(var(--cm) + var(--cp) - 32px)}
 html:not(.hz) #case #next{left:var(--tx);bottom:calc(var(--cm) + var(--cp) - 6px)}
 html:not(.hz) #scale{left:var(--sx);top:50%}
 html:not(.hz) #case .ec{left:calc(var(--cx) - 24px);right:auto;width:calc(var(--cw) + 48px);top:var(--cm)}
@@ -91,7 +91,7 @@ html:not(.hz) #case .ec+.ec{top:auto;bottom:var(--cm)}#case figure{margin:0 0 0 
 .txt .pm li{margin-bottom:3px}.txt .pm li:before{content:'+';color:var(--ac)}.txt .pm li.m:before{content:'–';color:var(--mid)}
 .txt blockquote{margin:0 0 12px;padding-left:14px;border-left:1px solid var(--ac);color:var(--strong)}
 .txt table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-variant-numeric:tabular-nums}.txt th,.txt td{text-align:left;font-weight:400;padding:5px 12px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}.txt thead th{color:var(--mid);font-size:12px}.txt td:last-child,.txt thead th:last-child{padding-right:0}.txt td{white-space:nowrap}
-#case figure{transition:opacity .3s}.nogl:not(.hz) #case figure.dim{opacity:.55}
+#case figure{transition:opacity .3s}.nogl:not(.hz) #case figure.dim{opacity:1}
 #case .txt dl{display:grid;grid-template-columns:74px 1fr;gap:0;margin:16px 0;font:11px/17px var(--mono);letter-spacing:-.01em}#case .txt dd{color:var(--ink)}#case .txt dd.hint{color:var(--mid)}
 #next{position:fixed;left:var(--tx);bottom:var(--py);font:11px/24px var(--mono);display:flex;gap:20px;color:var(--ink)}#next.ov{bottom:0;width:var(--tw);padding:10px 0 var(--py);background:var(--bg);z-index:2}#next span{color:var(--mid)}#next b{font-weight:400;border-bottom:1px solid transparent}#next:hover b{border-color:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -163,3 +163,7 @@ html:not(.hz) #case .secs{display:flex;flex-wrap:wrap;top:auto;height:auto;align
 .secs button:hover,.secs button[aria-current=true]{color:var(--ink)}
 .secs button[aria-current=true] b{color:var(--ac)}
 html:not(.hz) #case .secs.ov{bottom:var(--cm);padding:12px 0 calc(var(--cp) - 22px);background:var(--bg)}
+/* комп'ютер: «закрити» — кнопка з хрестиком як на телефоні; краї картки розмиває шейдер, як на головній, замість CSS-смуг */
+html:not(.hz) [data-view=case] #close{display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:12px;background:color-mix(in srgb,var(--strong) 7%,var(--bg));color:var(--strong)}
+html:not(.hz) [data-view=case] #close:hover{background:color-mix(in srgb,var(--strong) 12%,var(--bg))}
+html:not(.hz):not(.nogl) #case .ec{display:none}

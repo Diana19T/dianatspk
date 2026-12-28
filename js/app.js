@@ -51,8 +51,8 @@ if(glOk){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.com
  gl.attachShader(Q,mk(gl.VERTEX_SHADER,`#version 300 es
  void main(){gl_Position=vec4(vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.),0.,1.);}`));
  gl.attachShader(Q,mk(gl.FRAGMENT_SHADER,`#version 300 es
- precision highp float;out vec4 o;uniform sampler2D t;uniform vec2 v,c;uniform float dp,zone,blur,flare,hz,fd;uniform vec3 bg;
- void main(){vec2 p=gl_FragCoord.xy/dp;bool h=hz>.5;float L=h?v.x:v.y,a=h?p.x:p.y,d=min(a,L-a),k=zone>0.?clamp(1.-d/zone,0.,1.):0.;
+ precision highp float;out vec4 o;uniform sampler2D t;uniform vec2 v,c;uniform float dp,zone,blur,flare,hz,fd,ins;uniform vec3 bg;
+ void main(){vec2 p=gl_FragCoord.xy/dp;bool h=hz>.5;float L=h?v.x:v.y,a=h?p.x:p.y,d=min(a-ins,L-ins-a),k=zone>0.?clamp(1.-d/zone,0.,1.):0.;
   if(k<=0.){o=texelFetch(t,ivec2(gl_FragCoord.xy),0);return;}
   float side=a<L*.5?-1.:1.,cr=h?p.y:p.x,cc=h?c.y:c.x;
   float a2=a-side*zone*.38*k*k*step(.001,flare);                                         // край тягнеться назовні
@@ -63,16 +63,16 @@ if(glOk){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.com
   col/=20.;al/=20.;float A=dot(al,vec3(1./3.));col+=(A-al)*bg;           // кольорові краї поверх фону сторінки
   o=vec4(max(col,0.),A)*(1.-fd*k*k*(flare<=0.?1.:k));}`));
  gl.linkProgram(Q);if(!gl.getProgramParameter(Q,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(Q));
- else{const u={};for(const n of ['v','c','dp','zone','blur','flare','hz','bg','fd'])u[n]=gl.getUniformLocation(Q,n);post={Q,u,P:gl.getParameter(gl.CURRENT_PROGRAM),fb:gl.createFramebuffer(),ms:gl.createFramebuffer(),w:0,h:0}}}
+ else{const u={};for(const n of ['v','c','dp','zone','blur','flare','hz','bg','fd','ins'])u[n]=gl.getUniformLocation(Q,n);post={Q,u,P:gl.getParameter(gl.CURRENT_PROGRAM),fb:gl.createFramebuffer(),ms:gl.createFramebuffer(),w:0,h:0}}}
 function postSize(w,h){if(!post||!glOk||!w||!h||post.w==w&&post.h==h)return;post.w=w;post.h=h;gl.deleteTexture(post.tex||null);gl.deleteRenderbuffer(post.rc||null);gl.deleteRenderbuffer(post.rd||null);
  post.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,post.tex);gl.texStorage2D(gl.TEXTURE_2D,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
  const n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));post.rc=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,post.rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);post.rd=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,post.rd);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);
  gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,post.rc);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,post.rd);const ok1=gl.checkFramebufferStatus(gl.FRAMEBUFFER);
  gl.bindFramebuffer(gl.FRAMEBUFFER,post.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,post.tex,0);const ok2=gl.checkFramebufferStatus(gl.FRAMEBUFFER);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  if(ok1!=gl.FRAMEBUFFER_COMPLETE||ok2!=gl.FRAMEBUFFER_COMPLETE){console.error('post',ok1,ok2);post=null}}
-function edges(cx,cy,zone,b,bl,fd=.7){const hz=mob&&bl==null;const {Q,u,P,w,h}=post;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,post.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,post.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+function edges(cx,cy,zone,b,bl,fd=.7,ins=0){const hz=mob&&bl==null;const {Q,u,P,w,h}=post;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,post.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,post.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.bindTexture(gl.TEXTURE_2D,post.tex);gl.generateMipmap(gl.TEXTURE_2D);gl.useProgram(Q);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,cx,H-cy);gl.uniform1f(u.dp,dpr);gl.uniform1f(u.zone,zone);gl.uniform1f(u.fd,fd);gl.uniform1f(u.blur,bl??(mob?BLUR*.6:BLUR*H/824));gl.uniform1f(u.flare,mob?FLARE*.6:FLARE);gl.uniform1f(u.hz,hz?1:0);gl.uniform3f(u.bg,b,b,b);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,cx,H-cy);gl.uniform1f(u.dp,dpr);gl.uniform1f(u.zone,zone);gl.uniform1f(u.fd,fd);gl.uniform1f(u.ins,ins);gl.uniform1f(u.blur,bl??(mob?BLUR*.6:BLUR*H/824));gl.uniform1f(u.flare,mob?FLARE*.6:FLARE);gl.uniform1f(u.hz,hz?1:0);gl.uniform3f(u.bg,b,b,b);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.useProgram(P);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 cv.addEventListener('webglcontextlost',()=>toFlat());
 /* картинка вписується в картку цілком, решту заливає колір проєкту */

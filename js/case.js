@@ -4,7 +4,7 @@ const FISH=.035;       // риб'яче око під час скролу: 0 = �
 const CASE_BLUR=11;
 const FISH_ROW=.07;    // телефон: риб'яче око стрічки (постійне), 0 = вимкнути    // розмиття країв, px (на головній 24)
 const SHOT=[415,251,14],SHOT_AR=415/251,TICKS=57;
-const DIM=.55;         // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
+const DIM=1;           // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
 const SECTIONS=[['ЗАДАЧА',2],['ДО І ПІСЛЯ',2],['ПРОЦЕС',3],['ЕКРАНИ',2],['ДЕТАЛІ',2],['УСІ СТОРІНКИ',3],['РЕЗУЛЬТАТ',1]];
 
@@ -134,7 +134,7 @@ function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=s
  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,X,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,FISH*csV);
  if(LAY.cm){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,LAY.cm*dpr,V*dpr,(H-2*LAY.cm)*dpr)}
  slots.forEach((_,i)=>{const y=slotY(i)+LAY.h/2-cs;if(y<-LAY.h||y>H+LAY.h)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,LAY.h);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
- gl.disable(gl.SCISSOR_TEST);gl.useProgram(main);if(post)edges(X,H/2,0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.4);else gl.enable(gl.DEPTH_TEST)}
+ gl.disable(gl.SCISSOR_TEST);gl.useProgram(main);if(post)edges(X,H/2,EDGE?H*EDGE*1.3:0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.7,LAY.cm||0);else gl.enable(gl.DEPTH_TEST)}
 
 /* клік по порожньому місцю закриває роботу, біля курсора видно підказку */
 /* комп'ютер: мишка як на головній — ліва половина картки «попередній проєкт», права «наступний», фон навколо картки «закрити» */
