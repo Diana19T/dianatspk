@@ -172,3 +172,5 @@ html:not(.hz) #case figure img{object-fit:cover}
 
 /* без «висячих» слів: останній рядок абзацу не буває з одного слова */
 #case .txt li,#case .txt blockquote,.page p{text-wrap:pretty}
+/* телефон: «Про мене» і «Контакти» починаються на одному рівні, нижче від шапки */
+@media(max-width:800px){#about .me{margin-top:160px}#contacts .cw{justify-content:flex-start;padding-top:160px}}
