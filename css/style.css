@@ -37,7 +37,7 @@ nav{position:absolute;right:var(--px);top:calc(var(--py) - 1px);display:flex;ali
 .idx{transition:opacity .35s}body:not([data-view=index]) .idx{opacity:0;visibility:hidden;pointer-events:none}
 /* інші стани */
 .pane{position:fixed;z-index:7;opacity:0;visibility:hidden;transition:opacity .2s}.pane p{margin:0;font:400 clamp(20px,2vw,30px)/1.28 Onest,var(--sans);letter-spacing:-.02em;color:var(--strong)}.pane dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px;font-size:13px}.pane dt{color:var(--mid)}.pane dd{margin:0}
-[data-view=case] #case{opacity:1;visibility:visible;transition:opacity .5s .45s}
+[data-view=case] #case{opacity:1;visibility:visible;transition:none}
 /* ===== ПРО МЕНЕ, КОНТАКТИ. Дві величини тексту: велика --big і дрібна 13px ===== */
 .page{--big:clamp(26px,3.05vw,56px);--b:25vw;position:fixed;inset:0;z-index:7;overflow:auto;scrollbar-width:none;outline:none;padding:0 var(--px);font:13px/18px var(--sans);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 [data-view=about] #about,[data-view=contacts] #contacts{opacity:1;visibility:visible;transition:opacity .55s .3s}
