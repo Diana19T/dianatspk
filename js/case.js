@@ -43,11 +43,10 @@ function fillCase(i){ev('fill');const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=ty
  if(glOk){shotTex.forEach(t=>t&&!cachedTex.has(t)&&gl.deleteTexture(t));shotTex=slots.map(u=>shotCache[u]||null);loadShots(i,p)}
  scaleTicks()}
 /* текстури екранів: по одній за кадр, щоб не застигав перехід. Картинка розпаковується у фоні (Image.decode), без createImageBitmap: у Safari він може гальмувати головний потік.
-   На телефоні все це починається лише після того, як сторінка відкрилась: під час переходу видно картинку-лінзу */
+   Так само і на телефоні, щоб риб'яче око WebGL з'являлось одразу, щойно перший кадр стане на місце */
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
 async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
  const ok=m=>m&&(m.naturalWidth||m.width);
- if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(shotTex[k])continue;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
  /* комп'ютер: усі картинки качаються й розпаковуються одразу й паралельно (поза головним потоком); у WebGL перші два екрани йдуть одразу, решта по одній за кадр ближче до кінця переходу, щоб він не застигав */
  const ms=slots.map(u=>pic(u)),one=async k=>{if(shotTex[k])return;const m=await ms[k];if(caseI!=i||!glOk||!ok(m))return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,arOf(k),W);sig=''}catch{root.classList.remove('gl')}};
  await one(0);await frame();await one(1);while(caseI==i&&S.o<.9)await frame();for(let k=2;k<slots.length;k++){if(caseI!=i||!glOk)return;await frame();await one(k)}}
@@ -131,13 +130,13 @@ function drawRow(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=str
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
  const R=mobRects(),r0=R[0];gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,V/2,r0?r0.top+r0.height/2:H/2);gl.uniform1f(u.rho,V*.62);gl.uniform1f(u.A,FISH_ROW);   // риб'яче око стрічки: постійне, і в русі, і в спокої
  gl.enable(gl.SCISSOR_TEST);gl.scissor(LAY.cm*dpr,LAY.cm*dpr,(V-2*LAY.cm)*dpr,(H-2*LAY.cm)*dpr);
- R.forEach((r,i)=>{if(r.left+r.width<-20||r.left>V+20||r.top+r.height<0||r.top>H)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
+ R.forEach((r,i)=>{if(r.left+r.width<-20||r.left>V+20||r.top+r.height<0||r.top>H)return;if(!i&&OI<1)return;gl.uniform1f(u.al,i?cA:1);gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texM[0]||null);gl.uniform4f(u.rc,r.left+r.width/2,r.top+r.height/2,r.width,r.height);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.disable(gl.SCISSOR_TEST);gl.useProgram(main);if(post)edges(V/2,H/2,EDGE?V*EDGE*1.7:0,dk?.04:1);else gl.enable(gl.DEPTH_TEST)}
 function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=strip,X=LAY.x+LAY.w/2;
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,X,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,FISH*csV);
  if(LAY.cm){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,LAY.cm*dpr,V*dpr,(H-2*LAY.cm)*dpr)}
- slots.forEach((_,i)=>{const sh=slotH[i]||LAY.h,y=slotY(i)+sh/2-cs;if(y<-sh||y>H+sh)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,sh);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
+ slots.forEach((_,i)=>{const sh=slotH[i]||LAY.h,y=slotY(i)+sh/2-cs;if(y<-sh||y>H+sh)return;if(!i&&OI<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,sh);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.disable(gl.SCISSOR_TEST);gl.useProgram(main);if(post)edges(X,H/2,EDGE?H*EDGE*1.3:0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.7,LAY.cm||0);else gl.enable(gl.DEPTH_TEST)}
 
 /* клік по порожньому місцю закриває роботу, біля курсора видно підказку */

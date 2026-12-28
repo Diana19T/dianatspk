@@ -134,7 +134,7 @@ function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('d
  /* картка проєкту росте разом із зображенням і так само стискається при закритті: її край іде від рамки зображення до країв картки, прозорість теж за S.o, а не за CSS-таймером */
  {const C=$('#cbg'),B=C.querySelector('b'),e=S.o;if(e>0){const m=mob?10:(LAY.cm||36),mx=mob?10:(LAY.cmx||36),k=ease(e);const fw2=V-2*mx,fh2=H-2*m,L0=mix(x,mx,k),T0=mix(y,m,k),W0=mix(w,fw2,k),H0=mix(h,fh2,k);B.style.transform=`translate(${L0-mx}px,${T0-m}px) scale(${W0/fw2},${H0/fh2})`;C.style.opacity=cl(e*2.2,0,1);C.style.visibility='visible'}else if(C.style.visibility!='hidden'){C.style.opacity=0;C.style.visibility='hidden'}
   const Pc=$('#case');Pc.style.opacity=view=='case'?cl((e-.55)/.3,0,1):''}
- const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(S.o<1||hold)?1:0;
+ const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(OI<1||hold)?1:0;
  if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),OI);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
   /* телефон: обкладинка 4:5 плавно перетікає в перший екран проєкту, тож наприкінці переходу WebGL підхоплює ту саму картинку без стрибка */
   if(mob&&caseI==cur&&slots[0]){if(zb.dataset.u!=slots[0]){zb.dataset.u=slots[0];zb.src=slots[0]}T(zb,0,0,w,h);const zo=ease(cl((S.o-.25)/.6,0,1));if(zo>0&&!zbOn)ev('zb');zbOn=zo>0;zb.style.opacity=zo}else{zb.style.opacity=0;zbOn=false}}
