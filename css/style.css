@@ -168,3 +168,4 @@ html:not(.hz) [data-view=case] #close{display:grid;place-items:center;width:42px
 html:not(.hz) [data-view=case] #close:hover{background:color-mix(in srgb,var(--strong) 12%,var(--bg))}
 html:not(.hz):not(.nogl) #case .ec{display:none}
 html:not(.hz) #desc::after{display:none}
+html:not(.hz) #case figure img{object-fit:cover}

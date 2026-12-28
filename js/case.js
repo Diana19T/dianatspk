@@ -3,7 +3,7 @@
 const FISH=.035;       // риб'яче око під час скролу: 0 = вимкнути, .035 = ледь помітно, .1 = сильно
 const CASE_BLUR=11;
 const FISH_ROW=.07;    // телефон: риб'яче око стрічки (постійне), 0 = вимкнути    // розмиття країв, px (на головній 24)
-const SHOT=[415,251,14],SHOT_AR=415/251,TICKS=57;
+const SHOT=[415,251,14],AR_OLD=415/251,AR_DESK=2000/1149,TICKS=57;let SHOT_AR=AR_OLD;   // комп'ютер: рамка у форматі скриншотів 2000×1149 (ширша, висота та сама)
 const DIM=1;           // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
 const SECTIONS=[['ЗАДАЧА',2],['ДО І ПІСЛЯ',2],['ПРОЦЕС',3],['ЕКРАНИ',2],['ДЕТАЛІ',2],['УСІ СТОРІНКИ',3],['РЕЗУЛЬТАТ',1]];
@@ -14,7 +14,7 @@ function drafts(p){const [mw,mh]=MAINS[p.id],[l,r]=SIDES[p.id],v=(x,y,h)=>[x,y,h
  return [[s(M),s(A,{part:'all'})],[s(M,{wire:1}),s(M)],[s(L,{wire:1,part:'side'}),s(A,{wire:1,part:'all'}),s(R,{wire:1,part:'side'})],[s(L,{part:'side'}),s(R,{part:'side'})],[s(v(-mw*.2,-mh*.22,hm*.5)),s(v(mw*.18,mh*.16,hm*.5))],[s(M,{bg:soft}),s(L,{part:'side',bg:ink}),s(R,{part:'side',bg:soft})],[s(M)]]}
 
 let csX=0,cs=0,csV=0,cA=0,caseI=-1,slots=[],starts=[],total=1,strip=null,shotTex=[],LAY={x:0,w:1,h:1,g:14,k:1},actSec=-1,steps=[],stepOf=[],actStep=-1,txts=[],figs=[],tops=[],dimA=[];
-function caseLayout(){if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);const cm0=Math.round(cl(V*.026,22,48)),cmx=cm0+20,cm=cm0+28,cp=Math.round(56*k),cw=V-2*cmx,iw=Math.round(Math.min(cw*.5-cp,(H-2*cm-2*cp)*SHOT_AR*1.15));
+function caseLayout(){SHOT_AR=mob?AR_OLD:AR_DESK;if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);const cm0=Math.round(cl(V*.026,22,48)),cmx=cm0+20,cm=cm0+28,cp=Math.round(56*k),cw=V-2*cmx,iw=Math.round(Math.min((cw*.5-cp)*SHOT_AR/AR_OLD,(H-2*cm-2*cp)*SHOT_AR*1.15));
  LAY=mob?{k:1,x:32,w:V-64,h:(V-64)/SHOT_AR,g:10,top:64,hero:0,cm:10}:{k,x:V-cmx-cp-iw,w:iw,h:iw/SHOT_AR,g:Math.round(16*k),top:cm+cp,hero:0,cm,cmx,cp};
  const s=root.style;for(const [n,v] of mob?[['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]]:[['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--cm',LAY.cm],['--cmx',LAY.cmx],['--cp',LAY.cp],['--tx',LAY.cmx+LAY.cp-16],['--tw',Math.max(300,Math.min(460*k,LAY.x-LAY.cmx-LAY.cp-90*k))],['--sx',LAY.x-205*k],['--rh',Math.min(293*k,H-2*LAY.cm-2*LAY.cp)]])s.setProperty(n,v+'px');
  total=LAY.hero+LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
