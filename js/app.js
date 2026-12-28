@@ -130,6 +130,9 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
 function ribbon(y){ribs.forEach((b,i)=>{const d=mod(i-I+N/2,N)-N/2,a=cl(1-Math.abs(d),0,1),k=mix(.46,1,ease(a)),s=b.style;s.transform=`translate(${V/2+d*V*.41}px,${y}px) translate(-50%,-50%) scale(${k})`;s.opacity=Math.abs(d)>1.7?0:mix(.85,1,a);s.visibility=Math.abs(d)>1.7?'hidden':'';b.setAttribute('aria-current',i==cur)})}
 function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('dark')?1:0;
  /* відкрита робота: рівне зображення в рамці, що росте */
+ /* картка проєкту росте разом із зображенням і так само стискається при закритті: її край іде від рамки зображення до країв картки, прозорість теж за S.o, а не за CSS-таймером */
+ {const C=$('#cbg'),B=C.querySelector('b'),e=S.o;if(e>0){const m=mob?10:(LAY.cm||36),mx=mob?10:(LAY.cmx||36),k=ease(e);B.style.inset=`${mix(y,m,k)}px ${mix(V-x-w,mx,k)}px ${mix(H-y-h,m,k)}px ${mix(x,mx,k)}px`;C.style.opacity=cl(e*2.2,0,1);C.style.visibility='visible'}else if(C.style.visibility!='hidden'){C.style.opacity=0;C.style.visibility='hidden'}
+  const Pc=$('#case');Pc.style.opacity=view=='case'?cl((e-.8)/.2,0,1):''}
  const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(S.o<1||hold)?1:0;
  if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);
   /* телефон: обкладинка 4:5 плавно перетікає в перший екран проєкту, тож наприкінці переходу WebGL підхоплює ту саму картинку без стрибка */
