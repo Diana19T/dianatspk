@@ -177,5 +177,6 @@ html:not(.hz) #case figure img{object-fit:cover}
 /* телефон, «Про мене»: фото на всю ширину екрана в альбомному кадрі; дрібна мітка в відступі першого рядка заголовка; заголовок менший */
 .lbl{display:none}
 @media(max-width:800px){.page{--big:clamp(23px,6.2vw,34px)}
- #about .me{width:100vw;max-width:none;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:50% 22%;margin:130px 0 22px calc(var(--px)*-1)}
- #about .big .lbl{display:inline-block;width:calc(var(--b) - 20px);margin-left:calc(20px - var(--b));text-indent:0;font:600 13px/1 var(--sans);letter-spacing:0;color:var(--strong);vertical-align:baseline}}
+ #about .me{width:100%;max-width:none;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:50% 22%;margin:130px 0 22px}
+ .page .big{text-wrap:wrap}
+ #about .big .lbl{display:inline-block;width:calc(var(--b) - 20px);margin-left:calc(20px - var(--b));text-indent:0;font:600 13px/1 var(--sans);letter-spacing:0;color:var(--strong);vertical-align:top;position:relative;top:calc(var(--big)*.16)}}
