@@ -174,9 +174,7 @@ html:not(.hz) #case figure img{object-fit:cover}
 #case .txt li,#case .txt blockquote,.page p{text-wrap:pretty}
 /* телефон: «Про мене» і «Контакти» починаються на одному рівні, нижче від шапки */
 @media(max-width:800px){#about .me{margin-top:130px}#contacts .cw{justify-content:flex-start;padding-top:130px}}
-/* телефон, «Про мене»: фото на всю ширину екрана в альбомному кадрі; дрібна мітка в відступі першого рядка заголовка; заголовок менший */
-.lbl{display:none}
-@media(max-width:800px){.page{--big:clamp(23px,6.2vw,34px)}
- #about .me{width:100%;max-width:none;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:50% 22%;margin:130px 0 22px}
- .page .big{text-wrap:wrap}
- #about .big .lbl{display:inline-block;width:calc(var(--b) - 20px);margin-left:calc(20px - var(--b));text-indent:0;font:600 13px/1 var(--sans);letter-spacing:0;color:var(--strong);vertical-align:top;position:relative;top:calc(var(--big)*.16)}}
+/* телефон, «Про мене»: як на комп'ютері (мале фото, перший рядок заголовка з відступом біля його низу), лише менше; заголовок коротший */
+.page .mb{display:none}
+@media(max-width:800px){.page{--big:clamp(20px,5.6vw,30px)}.page .dk{display:none}.page .mb{display:inline}
+ #about .me{width:27vw;margin:130px 0 calc(var(--big)*-1.02)}#about .in{text-indent:calc(27vw + 28px)}}
