@@ -113,8 +113,7 @@ function tick(now){const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(PERF
   setCur(mod(Math.round(I),N))}
  const tt=view=='index'&&!calm?ease(cl((Math.abs(Iv)-.4)/3.2,0,1)):0;turn+=(tt-turn)*kk(tt>turn?.09:.06);if(Math.abs(turn)<.0005)turn=0;   // під час обертання колесо трохи відходить назад, без повороту вбік
  const q=calm?1:1-Math.exp(-dt*6),tx=0,to=view=='case'?1:0,tp=view=='about'||view=='contacts'?1:0;S.p+=(tp-S.p)*q;
- /* відкриття/закриття: крок за кадр не більший за звичайний (~1/45 с), щоб важкі перші кадри після кліку (збирається сторінка проєкту) не перестрибували пів анімації */
- const qo=calm?1:1-Math.exp(-Math.min(dt,.022)*6);S.x+=(tx-S.x)*qo;S.o+=(to-S.o)*qo;if(started)S.k+=(1-S.k)*(1-Math.exp(-dt*3));for(const [k,v] of [['x',tx],['o',to],['p',tp],['k',1]])if(Math.abs(S[k]-v)<.0008)S[k]=v;
+ S.x+=(tx-S.x)*q;S.o+=(to-S.o)*q;if(started)S.k+=(1-S.k)*(1-Math.exp(-dt*3));for(const [k,v] of [['x',tx],['o',to],['p',tp],['k',1]])if(Math.abs(S[k]-v)<.0008)S[k]=v;
  caseTick(kk);const cr=caseRect(),o1=S.o,fw=FW,fh=FH,ap=S.k,out=GAP*(1-cl(o1,0,1)),w=mix(fw,cr.w,o1),h=mix(fh,cr.h,o1),cx=mix(V/2+S.x,cr.x+cr.w/2,o1),cy=mix(mob?TOP+fh/2:H*.5,cr.y+cr.h/2,o1),x=cx-w/2,y=cy-h/2;
  const g=[x,y,w,h,cs,csX,typeof MS!='undefined'?MS.fv.toFixed(3):0,csV,cA,S.o,S.p,I.toFixed(4),turn.toFixed(4),view,cur,ap,root.className].join();
  if(g!=sig){sig=g;
@@ -131,7 +130,7 @@ function ribbon(y){ribs.forEach((b,i)=>{const d=mod(i-I+N/2,N)-N/2,a=cl(1-Math.a
 function paint(x,y,w,h,cx,cy,fw,fh){const op=S.o>0,dk=root.classList.contains('dark')?1:0;
  /* відкрита робота: рівне зображення в рамці, що росте */
  /* картка проєкту росте разом із зображенням і так само стискається при закритті: її край іде від рамки зображення до країв картки, прозорість теж за S.o, а не за CSS-таймером */
- {const C=$('#cbg'),B=C.querySelector('b'),e=S.o;if(e>0){const m=mob?10:(LAY.cm||36),mx=mob?10:(LAY.cmx||36),k=ease(e);B.style.inset=`${mix(y,m,k)}px ${mix(V-x-w,mx,k)}px ${mix(H-y-h,m,k)}px ${mix(x,mx,k)}px`;C.style.opacity=cl(e*2.2,0,1);C.style.visibility='visible'}else if(C.style.visibility!='hidden'){C.style.opacity=0;C.style.visibility='hidden'}
+ {const C=$('#cbg'),B=C.querySelector('b'),e=S.o;if(e>0){const m=mob?10:(LAY.cm||36),mx=mob?10:(LAY.cmx||36),k=ease(e);const fw2=V-2*mx,fh2=H-2*m,L0=mix(x,mx,k),T0=mix(y,m,k),W0=mix(w,fw2,k),H0=mix(h,fh2,k);B.style.transform=`translate(${L0-mx}px,${T0-m}px) scale(${W0/fw2},${H0/fh2})`;C.style.opacity=cl(e*2.2,0,1);C.style.visibility='visible'}else if(C.style.visibility!='hidden'){C.style.opacity=0;C.style.visibility='hidden'}
   const Pc=$('#case');Pc.style.opacity=view=='case'?cl((e-.8)/.2,0,1):''}
  const Z=$('#lens'),zb=Z.children[1]||Z.appendChild(document.createElement('img')),hold=mob&&glOk&&view=='case'&&!shotTex[0];Z.style.opacity=op&&(S.o<1||hold)?1:0;
  if(op){if(Z.dataset.i!=cur){Z.dataset.i=cur;Z.firstChild.src=(mob?picsM:pics)[cur].src;Z.style.background=PROJECTS[cur].bg}T(Z,x,y,w,h);const W=mix(fw,Math.min(w,h*AR),S.o);T(Z.firstChild,(w-W)/2,(h-W/AR)/2,W,W/AR);

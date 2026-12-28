@@ -5,7 +5,7 @@ const CASE_BLUR=11;
 const FISH_ROW=.07;    // телефон: риб'яче око стрічки (постійне), 0 = вимкнути    // розмиття країв, px (на головній 24)
 const SHOT=[415,251,14],AR_OLD=415/251,AR_DESK=2000/1149,TICKS=57;let SHOT_AR=AR_OLD;
 /* комп'ютер: скриншоти іншого формату (широкі меню) отримують свою рамку — ширина та сама, висота за пропорцією картинки */
-const SHOT_ARS={'img/jorg-06.jpg':1710/622,'img/jorg-14.jpg':1710/497,'img/jorg-15.jpg':1710/622,'img/jorg-16.jpg':1710/622};let slotH=[],slotTop=[];const arOf=k=>mob?SHOT_AR:SHOT_ARS[slots[k]]||SHOT_AR;   // комп'ютер: рамка у форматі скриншотів 2000×1149 (ширша, висота та сама)
+const SHOT_ARS={'img/vetlyx-cover.jpg':1.5,'img/finmap-cover.jpg':1.5,'img/jorg-cover.jpg':1.5,'img/nexus-cover.jpg':1.5,'img/jorg-06.jpg':1710/622,'img/jorg-14.jpg':1710/497,'img/jorg-15.jpg':1710/622,'img/jorg-16.jpg':1710/622};let slotH=[],slotTop=[];const arOf=k=>mob?SHOT_AR:SHOT_ARS[slots[k]]||SHOT_AR;   // комп'ютер: рамка у форматі скриншотів 2000×1149 (ширша, висота та сама)
 const DIM=1;           // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
 const SECTIONS=[['ЗАДАЧА',2],['ДО І ПІСЛЯ',2],['ПРОЦЕС',3],['ЕКРАНИ',2],['ДЕТАЛІ',2],['УСІ СТОРІНКИ',3],['РЕЗУЛЬТАТ',1]];
@@ -24,7 +24,7 @@ function caseLayout(){SHOT_AR=mob?AR_OLD:AR_DESK;if(caseI>=0&&$('#case')._mob!=n
 function caseMeasure(){ev('measure');if(!figs.length)return;if(mob){MS.base=null;tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const t=$('#case .ttl'),a=t?t.offsetTop+t.offsetHeight+64:52,sc=$('#case .secs'),b=LAY.cm?LAY.cm+LAY.cp-22+(sc?sc.offsetHeight:20)+28:64;txts.forEach(e=>{const h=e.offsetHeight,y=a;e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
 const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.hero+LAY.top+(slotTop[i]??i*(LAY.h+LAY.g));
 /* куди летить картка з головної */
-function caseRect(){if(mob&&figs[0]){const r=mobRects()[0];return{x:r.left,w:r.width,h:r.height,y:Math.max(-r.height-40,r.top)}}return{x:LAY.x,w:LAY.w,h:LAY.h,y:Math.max(-LAY.h-40,slotY(0)-cs)}}
+function caseRect(){if(mob&&figs[0]){const r=mobRects()[0];return{x:r.left,w:r.width,h:r.height,y:Math.max(-r.height-40,r.top)}}const h=slotH[0]||LAY.h;return{x:LAY.x,w:LAY.w,h,y:Math.max(-h-40,slotY(0)-cs)}}
 
 const ARW=d=>`<svg viewBox="0 0 17 16" width="18" height="17" fill="none" stroke="currentColor" stroke-width="1.5"${d<0?' style="transform:scaleX(-1)"':''}><path d="M2 8h13M11 4l4 4-4 4"/></svg>`;
 function fillCase(i){ev('fill');const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=typeof CASES!='undefined'&&CASES[p.id],box=$('#case');caseI=i;slots=[];starts=[];steps=[];stepOf=[];
