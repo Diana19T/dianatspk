@@ -3,7 +3,9 @@
 const FISH=.035;       // риб'яче око під час скролу: 0 = вимкнути, .035 = ледь помітно, .1 = сильно
 const CASE_BLUR=11;
 const FISH_ROW=.07;    // телефон: риб'яче око стрічки (постійне), 0 = вимкнути    // розмиття країв, px (на головній 24)
-const SHOT=[415,251,14],AR_OLD=415/251,AR_DESK=2000/1149,TICKS=57;let SHOT_AR=AR_OLD;   // комп'ютер: рамка у форматі скриншотів 2000×1149 (ширша, висота та сама)
+const SHOT=[415,251,14],AR_OLD=415/251,AR_DESK=2000/1149,TICKS=57;let SHOT_AR=AR_OLD;
+/* комп'ютер: скриншоти іншого формату (широкі меню) отримують свою рамку — ширина та сама, висота за пропорцією картинки */
+const SHOT_ARS={'img/jorg-06.jpg':1710/622,'img/jorg-14.jpg':1710/497,'img/jorg-15.jpg':1710/622,'img/jorg-16.jpg':1710/622};let slotH=[],slotTop=[];const arOf=k=>mob?SHOT_AR:SHOT_ARS[slots[k]]||SHOT_AR;   // комп'ютер: рамка у форматі скриншотів 2000×1149 (ширша, висота та сама)
 const DIM=1;           // наскільки видно сусідні картки, поки читаєш текст до активної (1 = не приглушувати)
 /* розділи-чернетки для проєктів, яких ще немає в cases.js */
 const SECTIONS=[['ЗАДАЧА',2],['ДО І ПІСЛЯ',2],['ПРОЦЕС',3],['ЕКРАНИ',2],['ДЕТАЛІ',2],['УСІ СТОРІНКИ',3],['РЕЗУЛЬТАТ',1]];
@@ -17,10 +19,10 @@ let csX=0,cs=0,csV=0,cA=0,caseI=-1,slots=[],starts=[],total=1,strip=null,shotTex
 function caseLayout(){SHOT_AR=mob?AR_OLD:AR_DESK;if(caseI>=0&&$('#case')._mob!=null&&$('#case')._mob!=mob){fillCase(caseI);return}const k=cl(Math.min(V/1440,H/829*1.2),.68,1.6);const cm0=Math.round(cl(V*.026,22,48)),cmx=cm0+20,cm=cm0+28,cp=Math.round(56*k),cw=V-2*cmx,iw=Math.round(Math.min((cw*.5-cp)*SHOT_AR/AR_OLD,(H-2*cm-2*cp)*SHOT_AR*1.15));
  LAY=mob?{k:1,x:32,w:V-64,h:(V-64)/SHOT_AR,g:10,top:64,hero:0,cm:10}:{k,x:V-cmx-cp-iw,w:iw,h:iw/SHOT_AR,g:Math.round(16*k),top:cm+cp,hero:0,cm,cmx,cp};
  const s=root.style;for(const [n,v] of mob?[['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--tx',760*k],['--tw',Math.min(Math.max(440*k,360),V-760*k-22)],['--rh',293*k]]:[['--cx',LAY.x],['--cw',LAY.w],['--ch',LAY.h],['--cg',LAY.g],['--ct',LAY.top],['--cm',LAY.cm],['--cmx',LAY.cmx],['--cp',LAY.cp],['--tx',LAY.cmx+LAY.cp-16],['--tw',Math.max(300,Math.min(460*k,LAY.x-LAY.cmx-LAY.cp-90*k))],['--sx',LAY.x-205*k],['--rh',Math.min(293*k,H-2*LAY.cm-2*LAY.cp)]])s.setProperty(n,v+'px');
- total=LAY.hero+LAY.top*2+slots.length*(LAY.h+LAY.g)-LAY.g;caseMeasure()}
+ slotH=slots.map((_,k)=>LAY.w/arOf(k));slotTop=[];let acc=0;slotH.forEach((h,k)=>{slotTop[k]=acc;acc+=h+LAY.g});total=LAY.hero+LAY.top*2+acc-LAY.g;caseMeasure()}
 /* телефон: текст стоїть під своєю карткою, тому місця карток міряємо; комп'ютер: довгий текст піднімається вище, короткий стоїть як у макеті */
 function caseMeasure(){ev('measure');if(!figs.length)return;if(mob){MS.base=null;tops=figs.map(f=>f.offsetTop);total=$('#case').scrollHeight;return}tops=[];const t=$('#case .ttl'),a=t?t.offsetTop+t.offsetHeight+64:52,sc=$('#case .secs'),b=LAY.cm?LAY.cm+LAY.cp-22+(sc?sc.offsetHeight:20)+28:64;txts.forEach(e=>{const h=e.offsetHeight,y=a;e.style.top=y+'px';e._o=Math.max(0,h+y+b-H)});actStep=-1}
-const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.hero+LAY.top+i*(LAY.h+LAY.g);
+const slotY=i=>mob&&tops[i]!=null?tops[i]:LAY.hero+LAY.top+(slotTop[i]??i*(LAY.h+LAY.g));
 /* куди летить картка з головної */
 function caseRect(){if(mob&&figs[0]){const r=mobRects()[0];return{x:r.left,w:r.width,h:r.height,y:Math.max(-r.height-40,r.top)}}return{x:LAY.x,w:LAY.w,h:LAY.h,y:Math.max(-LAY.h-40,slotY(0)-cs)}}
 
@@ -30,7 +32,7 @@ function fillCase(i){ev('fill');const p=PROJECTS[i],n=PROJECTS[(i+1)%N],story=ty
  if(story)story.forEach((c,k)=>{if(c.s){names.push(c.s);starts.push(slots.length)}steps.push({at:slots.length,html:`<h2>${c.t}</h2>${c.x}`});c.img.forEach(f=>add(`img/${f}.jpg`,k))});
  else{steps=[{at:0,html:`<p>${p.desc}</p><p class="hint">Тут буде повний опис проєкту: проблема, дослідження, рішення, результат.</p><dl><dt>ПРОЄКТ</dt><dd>${p.name}</dd>${(p.meta||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>РОЛЬ</dt><dd class="hint">ЩО РОБИЛА ТИ</dd></dl>`}];drafts(p).forEach((a,k)=>{names.push(SECTIONS[k][0]);starts.push(slots.length);a.forEach(u=>add(u,0))})}
  if(p.site&&steps[0])steps[0].html+=`<p class="site"><a href="${p.site}" target="_blank" rel="noopener">Відкрити сайт</a></p>`;
- const fig=k=>`<figure><img alt="${p.name}, екран ${k+1}" ${mob&&glOk?'data-src':'src'}="${slots[k]}"${k?' loading="lazy" decoding="async"':''}></figure>`,art=k=>`<article class="txt" data-s="${k}">${steps[k].html}</article>`;
+ const fig=k=>`<figure${!mob&&SHOT_ARS[slots[k]]?` style="height:auto;aspect-ratio:${SHOT_ARS[slots[k]]}"`:''}><img alt="${p.name}, екран ${k+1}" ${mob&&glOk?'data-src':'src'}="${slots[k]}"${k?' loading="lazy" decoding="async"':''}></figure>`,art=k=>`<article class="txt" data-s="${k}">${steps[k].html}</article>`;
  root.style.setProperty('--ac',p.accent||'#4885dd');$('#cbg i').style.backgroundImage=`url(${p.cover})`;
  box.innerHTML=`<div id="scale" role="navigation" aria-label="Розділи"><div>${'<i></i>'.repeat(TICKS)}</div>${names.map((t,k)=>`<button data-k="${k}"><span>${t}</span></button>`).join('')}</div>
  <div class="wrap"><h1 class="ttl">${p.name}</h1>${mob?`<div class="sw"><div class="sl">${slots.map((_,k)=>fig(k)).join('')}</div></div><div class="tx">${steps.map((_,j)=>art(j)).join('')}</div>`:story?slots.map((_,k)=>fig(k)+(stepOf[k+1]!=stepOf[k]?art(stepOf[k]):'')).join(''):fig(0)+art(0)+slots.slice(1).map((_,k)=>fig(k+1)).join('')}</div>
@@ -46,7 +48,7 @@ const frame=()=>new Promise(r=>requestAnimationFrame(r));
 async function loadShots(i,p){const W=Math.min(1400,Math.max(700,Math.ceil(LAY.w*dpr*1.1)));
  const ok=m=>m&&(m.naturalWidth||m.width);
  if(mob){while(caseI==i&&S.o<.99)await frame();await frame();for(let k=0;k<slots.length;k++){if(caseI!=i||!glOk)return;if(shotTex[k])continue;const m=await pic(slots[k]);if(caseI!=i||!glOk)return;if(ok(m))try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}await frame()}return}
- slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,SHOT_AR,W);sig=''}catch{root.classList.remove('gl')}})}
+ slots.forEach(async(u,k)=>{const m=await pic(u);if(caseI!=i||!glOk||!m.naturalWidth)return;try{shotTex[k]=toTex(m,k?'#fff':p.bg,arOf(k),W);sig=''}catch{root.classList.remove('gl')}})}
 /* телефон: скрол рахуємо самі, щоб картинки в WebGL і текст рухались в одному кадрі.
    Сторінку й стрічку зсуваємо через transform (без перерахунку макета), палець задає ціль, показ м'яко її наздоганяє,
    швидкість для інерції беремо з останніх 100 мс руху, гальмування як у iOS */
@@ -133,7 +135,7 @@ function drawStrip(dk){if(!strip)makeStrip();if(!strip)return;const {P,u,main}=s
  if(post)gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P);gl.disable(gl.DEPTH_TEST);
  gl.uniform2f(u.v,V,H);gl.uniform2f(u.c,X,H/2);gl.uniform1f(u.rho,H/2);gl.uniform1f(u.A,FISH*csV);
  if(LAY.cm){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,LAY.cm*dpr,V*dpr,(H-2*LAY.cm)*dpr)}
- slots.forEach((_,i)=>{const y=slotY(i)+LAY.h/2-cs;if(y<-LAY.h||y>H+LAY.h)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,LAY.h);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
+ slots.forEach((_,i)=>{const sh=slotH[i]||LAY.h,y=slotY(i)+sh/2-cs;if(y<-sh||y>H+sh)return;if(!i&&S.o<1)return;gl.uniform1f(u.al,(i?cA:1)*(dimA[i]??1));gl.uniform1f(u.has,shotTex[i]?1:0);gl.bindTexture(gl.TEXTURE_2D,shotTex[i]||texD[0]||null);gl.uniform4f(u.rc,X,y,LAY.w,sh);gl.drawElements(gl.TRIANGLES,U.n,gl.UNSIGNED_SHORT,0)});
  gl.disable(gl.SCISSOR_TEST);gl.useProgram(main);if(post)edges(X,H/2,EDGE?H*EDGE*1.3:0,dk?.04:1,(CASE_BLUR+4*csV)*H/824,.7,LAY.cm||0);else gl.enable(gl.DEPTH_TEST)}
 
 /* клік по порожньому місцю закриває роботу, біля курсора видно підказку */
